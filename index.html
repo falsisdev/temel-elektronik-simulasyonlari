@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elektronik Devre Simülasyonları</title>
+  <style>
+    :root {
+      --navy: #1E3A5F;
+      --navy-dark: #132742;
+      --amber: #D97706;
+      --teal: #0F766E;
+      --slate: #334155;
+      --muted: #64748B;
+      --bg: #F4F7FB;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: #0F172A;
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 75%, #244775 100%);
+      color: #fff;
+      border-bottom: 4px solid var(--amber);
+      padding: 2.2rem 1.25rem 2rem;
+      animation: fadeDown 0.5s ease-out both;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .pill {
+      display: inline-block;
+      background: rgba(217, 119, 6, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #FDE68A;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+    header h1 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); font-weight: 800; margin-bottom: 0.45rem; }
+    header p { color: #CBD5E1; max-width: 680px; font-size: 0.98rem; }
+    main { padding: 2rem 1.25rem 3rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: 10px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      animation: cardUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.12s; }
+    .card:nth-child(3) { animation-delay: 0.19s; }
+    .card:nth-child(4) { animation-delay: 0.26s; }
+    .card:nth-child(5) { animation-delay: 0.33s; }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.10);
+      border-top-color: var(--amber);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.7rem; }
+    .sim-badge {
+      font-size: 0.76rem; font-weight: 700; color: var(--navy);
+      background: #E2E8F0; padding: 0.2rem 0.6rem; border-radius: 6px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .status-live {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.74rem; font-weight: 700; color: var(--teal);
+      background: #CCFBF1; padding: 0.18rem 0.6rem; border-radius: 999px;
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--teal);
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+    .card h2 { font-size: 1.12rem; color: var(--navy-dark); margin-bottom: 0.5rem; line-height: 1.3; }
+    .card p { font-size: 0.9rem; color: var(--slate); margin-bottom: 1rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.15rem; }
+    .tag { font-size: 0.75rem; color: var(--muted); background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 5px; padding: 0.15rem 0.5rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; text-decoration: none; background: var(--navy); color: #fff;
+      font-weight: 700; font-size: 0.92rem; padding: 0.68rem 1rem; border-radius: 7px;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .btn span.arrow { display: inline-block; transition: transform 0.2s ease; }
+    .btn:hover { background: var(--amber); }
+    .btn:hover span.arrow { transform: translateX(4px); }
+    footer {
+      text-align: center; padding: 1.5rem 1.25rem 2.25rem;
+      font-size: 0.84rem; color: var(--muted); border-top: 1px solid #E2E8F0; background: #fff;
+    }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.75); } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="pill">HTML5 / SVG Laboratuvar Araçları</div>
+      <h1>Elektronik Devre Simülasyonları</h1>
+      <p>Temel analog devreleri ve laboratuvar ölçüm cihazlarını doğrudan tarayıcıda, kurulum gerektirmeden etkileşimli olarak test etmek için hazırlanmış simülasyon koleksiyonu.</p>
+    </div>
+  </header>
+  <main class="container">
+    <div class="grid">
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 1</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>LED Akım Sınırlama, Direnç Renk Kodu ve Breadboard</h2>
+          <p>4-bant direnç renk kodlarını seçin, kaynak gerilimi ve LED rengine göre seri akımı, direnç ısıl gücünü (P<sub>R</sub>) ve breadboard düğüm bağlantısını gerçek zamanlı gözlemleyin.</p>
+          <div class="tags"><span class="tag">Ohm Yasası</span><span class="tag">LED V<sub>F</sub></span><span class="tag">Breadboard</span></div>
+        </div>
+        <a class="btn" href="01_led_breadboard_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 2</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>Sabit &amp; Ayarlı Gerilim Bölücü ve Yüklenme Etkisi</h2>
+          <p>R<sub>1</sub>, R<sub>2</sub>, potansiyometre konumu (&alpha;) ve yük direnci R<sub>L</sub> değiştikçe Thévenin eşdeğeri (V<sub>th</sub>, R<sub>th</sub>) ile gerilim çökmesini anlık karşılaştırın.</p>
+          <div class="tags"><span class="tag">Gerilim Bölücü</span><span class="tag">Thévenin</span><span class="tag">Potansiyometre</span></div>
+        </div>
+        <a class="btn" href="02_gerilim_bolucu_yuk_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 3</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>RC Filtre (LPF/HPF) ve Çift Kanallı Osiloskop</h2>
+          <p>Frekans taraması yapın, sinyal üreteci 50 &Omega; iç direncinin etkisini test edin; CH1 ve CH2 dalgaları üzerinden kazanç |H(f)| ile faz farkını (&Delta;&varphi;) ölçün.</p>
+          <div class="tags"><span class="tag">Kesim Frekansı f<sub>c</sub></span><span class="tag">Faz Farkı</span><span class="tag">Osiloskop</span></div>
+        </div>
+        <a class="btn" href="03_rc_filtre_osiloskop_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 4</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>RC Geçici Rejim: Şarj–Deşarj ve Zaman Sabiti (&tau;)</h2>
+          <p>1&tau; (%63,2), 3&tau; ve 5&tau; kararlı durum noktalarını zaman ekseninde sürükleyin; başlangıç gerilimi V<sub>0</sub> ve AC/DC Coupling etkisini görsel olarak inceleyin.</p>
+          <div class="tags"><span class="tag">&tau; = RC</span><span class="tag">e<sup>&minus;t/&tau;</sup> Eğrisi</span><span class="tag">DC Coupling</span></div>
+        </div>
+        <a class="btn" href="04_rc_sarj_desarj_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 5</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>Diyot Doğrultucular, Ripple (&Delta;V<sub>pp</sub>) ve L7805 5 V Kaynak</h2>
+          <p>Yarım dalga ile tam dalga köprü doğrultucuyu kıyaslayın; filtre kondansatörü C ve yük akımına göre dalgalanma ile L7805CV 7,0 V çökme sınırını sınayın.</p>
+          <div class="tags"><span class="tag">1N4007 Köprü</span><span class="tag">&Delta;V<sub>pp</sub></span><span class="tag">L7805CV</span></div>
+        </div>
+        <a class="btn" href="05_dogrultucu_guc_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+    </div>
+  </main>
+  <footer>İnteraktif Elektronik Devre Simülasyonları</footer>
+</body>
+</html>

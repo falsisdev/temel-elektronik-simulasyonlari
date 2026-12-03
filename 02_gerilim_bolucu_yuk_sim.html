@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerilim Bölücü ve Yük Etkisi Simülatörü | Elektronik Simülasyonları</title>
+<style>
+  :root {
+    --cobalt: #1E3A5F;
+    --cobalt-dark: #142842;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --cyan: #0EA5E9;
+    --cyan-soft: #E0F2FE;
+    --slate: #334155;
+    --slate-light: #64748B;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --danger: #DC2626;
+    --danger-soft: #FEE2E2;
+    --success: #16A34A;
+    --success-soft: #DCFCE7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--slate);
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, var(--cobalt) 0%, var(--cobalt-dark) 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--amber);
+    box-shadow: 0 2px 10px rgba(30, 58, 95, 0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    background: var(--amber);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 12.5px; color: #CBD5E1; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.24); transform: translateY(-1px); }
+  .btn-reset { background: var(--amber); border-color: var(--amber); }
+  .btn-reset:hover { background: #B45309; }
+
+  main {
+    max-width: 1380px;
+    margin: 18px auto;
+    padding: 0 16px 24px;
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 1000px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cobalt);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #F1F5F9;
+    padding: 4px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .mode-btn {
+    padding: 8px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--slate-light);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mode-btn.active {
+    background: var(--cobalt);
+    color: #fff;
+    box-shadow: 0 2px 5px rgba(30,58,95,0.22);
+  }
+
+  .control-group { margin-bottom: 12px; }
+  .control-group:last-child { margin-bottom: 0; }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .control-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--cobalt);
+    background: var(--cyan-soft);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 12.5px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cobalt);
+    cursor: pointer;
+    height: 6px;
+  }
+
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .qchip {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    color: var(--slate);
+    cursor: pointer;
+  }
+  .qchip:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+  .qchip.danger { border-color: #FCA5A5; color: var(--danger); background: #FEF2F2; }
+  .qchip.danger:hover { background: var(--danger-soft); }
+
+  /* Toggle Switch */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 9px 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    display: inline-block;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-toggle {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #CBD5E1;
+    border-radius: 99px;
+    transition: 0.2s;
+  }
+  .slider-toggle::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .switch input:checked + .slider-toggle { background: var(--amber); }
+  .switch input:checked + .slider-toggle::before { transform: translateX(20px); }
+
+  .knob-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  /* Right Stage */
+  .top-visuals {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 800px) {
+    .top-visuals { grid-template-columns: 1fr; }
+  }
+  .svg-box {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .svg-caption {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--cobalt);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 760px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .metric-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .metric-box.highlight { background: var(--cyan-soft); border-color: #7DD3FC; }
+  .metric-box.warn { background: var(--danger-soft); border-color: #FCA5A5; }
+  .metric-title { font-size: 11px; color: var(--slate-light); font-weight: 700; text-transform: uppercase; }
+  .metric-num {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--cobalt);
+    margin: 2px 0;
+  }
+  .metric-sub { font-size: 11px; color: var(--slate-light); font-family: var(--mono); }
+
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  @media (max-width: 760px) {
+    .bottom-row { grid-template-columns: 1fr; }
+  }
+  .gauge-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .explanation-box {
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .exp-ok { background: var(--success-soft); border-color: #86EFAC; color: #14532D; }
+  .exp-amber { background: var(--amber-soft); border-color: #FCD34D; color: #78350F; }
+  .exp-danger { background: var(--danger-soft); border-color: #FCA5A5; color: #7F1D1D; }
+  .exp-info { background: var(--cyan-soft); border-color: #7DD3FC; color: #0C4A6E; }
+
+  .formula-strip {
+    margin-top: 14px;
+    background: #F8FAFC;
+    border-left: 4px solid var(--cobalt);
+    padding: 9px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12.5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: space-between;
+  }
+  .fmono { font-family: var(--mono); font-weight: 700; color: var(--cobalt); }
+  .hidden { display: none !important; }
+
+    .card, .panel, .metric-box, .btn { transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.2s ease; }
+    .card:hover, .panel:hover { box-shadow: 0 8px 22px rgba(15,23,42,0.07); }
+    svg path, svg rect, svg circle, svg line { transition: all 0.18s ease-out; }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    main, .grid, .layout { animation: fadeSlideIn 0.4s ease-out both; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="badge">Simülatör 2</span>
+    <div>
+      <h1>Gerilim Bölücü, Yük Etkisi &amp; Potansiyometre Simülatörü</h1>
+      <p>Etkileşimli Laboratuvar — Thévenin Eşdeğeri ve Yük Altında Gerilim Çöküşü</p>
+    </div>
+  </div>
+  <div class="presets">
+    <button class="btn" onclick="applyPreset('ytu')">Standart Bölücü (5V, 1kΩ, 4.7kΩ, 10kΩ)</button>
+    <button class="btn" onclick="applyPreset('equal')">Eşit Bölücü (10V, 4.7kΩ/4.7kΩ)</button>
+    <button class="btn" onclick="applyPreset('motor')">Motor Yükü Çöküşü (15Ω)</button>
+    <button class="btn btn-reset" onclick="applyPreset('reset')">Sıfırla</button>
+  </div>
+</header>
+
+<main>
+  <section class="stack">
+    <div class="card">
+      <div class="card-title"><span>Devre Modu ve Kaynak</span></div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btn-mode-fixed" onclick="setMode('fixed')">Sabit Bölücü (R₁, R₂)</button>
+        <button class="mode-btn" id="btn-mode-pot" onclick="setMode('pot')">10 kΩ Potansiyometre</button>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Giriş Gerilimi (V<sub>in</sub>)</span>
+          <span class="control-val" id="vin-label">5.0 V</span>
+        </div>
+        <input type="range" id="vin-slider" min="1" max="15" step="0.5" value="5">
+      </div>
+
+      <!-- Fixed Divider Controls -->
+      <div id="fixed-controls">
+        <div class="control-group">
+          <div class="control-header">
+            <span>Üst Direnç (R₁)</span>
+            <span class="control-val" id="r1-label">1.00 kΩ</span>
+          </div>
+          <input type="range" id="r1-slider" min="0" max="100" step="1" value="33">
+        </div>
+        <div class="control-group">
+          <div class="control-header">
+            <span>Alt Direnç (R₂)</span>
+            <span class="control-val" id="r2-label">4.70 kΩ</span>
+          </div>
+          <input type="range" id="r2-slider" min="0" max="100" step="1" value="56">
+        </div>
+      </div>
+
+      <!-- Potentiometer Controls -->
+      <div id="pot-controls" class="hidden">
+        <div class="knob-wrap">
+          <svg width="68" height="68" viewBox="0 0 68 68" id="pot-knob-svg">
+            <circle cx="34" cy="34" r="28" fill="#1E3A5F" stroke="#0F172A" stroke-width="2"/>
+            <circle cx="34" cy="34" r="21" fill="#334155"/>
+            <line id="knob-pointer" x1="34" y1="34" x2="34" y2="14" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="34" cy="34" r="4" fill="#0EA5E9"/>
+          </svg>
+          <div style="flex:1">
+            <div style="font-size:12.5px; font-weight:700; color:var(--cobalt)">10 kΩ Lineer Potansiyometre</div>
+            <div style="font-size:11.5px; color:var(--slate-light); font-family:var(--mono)" id="pot-split-txt">R₁ = 5.00 kΩ | R₂ = 5.00 kΩ</div>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-header">
+            <span>Orta Uç Konumu (α)</span>
+            <span class="control-val" id="pot-label">%50</span>
+          </div>
+          <input type="range" id="pot-slider" min="0" max="100" step="1" value="50">
+        </div>
+      </div>
+    </div>
+
+    <!-- Load Switch Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>Yük Direnci (R<sub>L</sub>) Bağlantısı</span>
+        <span style="font-size:11px; color:var(--amber)">Yük Etkisi Testi</span>
+      </div>
+      <div class="switch-row">
+        <div>
+          <div style="font-size:13px; font-weight:700; color:var(--cobalt)">Yük Anahtarı (R<sub>L</sub>)</div>
+          <div style="font-size:11.5px; color:var(--slate-light)" id="load-status-txt">Bağlı — Gerilim bölücü yükleniyor</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="load-toggle" checked>
+          <span class="slider-toggle"></span>
+        </label>
+      </div>
+
+      <div id="load-controls">
+        <div class="control-group">
+          <div class="control-header">
+            <span>Yük Direnci (R<sub>L</sub>)</span>
+            <span class="control-val" id="rl-label">10.0 kΩ</span>
+          </div>
+          <input type="range" id="rl-slider" min="0" max="100" step="1" value="75">
+        </div>
+        <div class="quick-chips">
+          <button class="qchip" onclick="setRL(1000000)">1 MΩ (Osiloskop)</button>
+          <button class="qchip" onclick="setRL(10000)">10 kΩ (ADC Girişi)</button>
+          <button class="qchip" onclick="setRL(1000)">1 kΩ (Ağır Yük)</button>
+          <button class="qchip danger" onclick="setRL(15)">15 Ω (DC Motor!)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison Curve Card -->
+    <div class="card">
+      <div class="card-title"><span>V<sub>out</sub> vs R<sub>L</sub> Yüklenme Eğrisi</span></div>
+      <svg id="curve-svg" viewBox="0 0 330 145" width="100%">
+        <rect x="38" y="10" width="276" height="106" fill="#F8FAFC" stroke="#CBD5E1"/>
+        <line id="curve-unloaded" x1="38" y1="30" x2="314" y2="30" stroke="#94A3B8" stroke-dasharray="4 3" stroke-width="1.3"/>
+        <path id="curve-path" fill="none" stroke="#0EA5E9" stroke-width="2.5"/>
+        <circle id="curve-dot" cx="200" cy="40" r="5" fill="#D97706" stroke="#fff" stroke-width="1.5"/>
+        <text x="42" y="23" font-size="9.5" fill="#64748B" font-family="monospace" id="curve-vunloaded-lbl">V_boş</text>
+        <text x="38" y="132" font-size="9.5" fill="#64748B" font-family="monospace">10 Ω</text>
+        <text x="165" y="132" font-size="9.5" fill="#64748B" font-family="monospace">1 kΩ</text>
+        <text x="282" y="132" font-size="9.5" fill="#64748B" font-family="monospace">100 kΩ</text>
+        <text x="6" y="18" font-size="9.5" fill="#1E3A5F" font-family="monospace" id="curve-ymax">5V</text>
+        <text x="6" y="116" font-size="9.5" fill="#1E3A5F" font-family="monospace">0V</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>Devre Şeması, Thévenin Eşdeğeri ve Canlı Gerilim Düşüşü</span>
+      <span style="font-family:var(--mono); font-size:12px; color:var(--cobalt)" id="rule-badge">R_L / R_th = 12.1×</span>
+    </div>
+
+    <div class="top-visuals">
+      <!-- Main Divider / Potentiometer Schematic -->
+      <div class="svg-box">
+        <div class="svg-caption" id="main-sch-caption">Gerilim Bölücü &amp; Yük Şeması</div>
+        <svg id="divider-svg" viewBox="0 0 430 300" width="100%">
+          <!-- Vin Source -->
+          <circle cx="52" cy="150" r="24" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2.5"/>
+          <text x="52" y="146" font-size="11" font-weight="800" fill="#1E3A5F" text-anchor="middle">V_in</text>
+          <text x="52" y="161" font-size="11" font-weight="800" fill="#0EA5E9" text-anchor="middle" font-family="monospace" id="sch-vin">5.0 V</text>
+          <text x="52" y="119" font-size="13" font-weight="800" fill="#DC2626" text-anchor="middle">+</text>
+
+          <!-- Top & Bottom Rails -->
+          <path d="M 52 126 L 52 38 L 190 38 L 190 66" fill="none" stroke="#1E3A5F" stroke-width="2.5"/>
+          <path d="M 52 174 L 52 262 L 350 262" fill="none" stroke="#1E3A5F" stroke-width="2.5"/>
+          <!-- Ground symbol -->
+          <line x1="176" y1="262" x2="204" y2="262" stroke="#1E3A5F" stroke-width="2.5"/>
+          <line x1="181" y1="268" x2="199" y2="268" stroke="#1E3A5F" stroke-width="2.2"/>
+          <line x1="186" y1="274" x2="194" y2="274" stroke="#1E3A5F" stroke-width="2"/>
+
+          <!-- Fixed Divider Group -->
+          <g id="sch-fixed-grp">
+            <!-- R1 -->
+            <rect x="174" y="66" width="32" height="64" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+            <text x="164" y="96" font-size="12" font-weight="800" fill="#1E3A5F" text-anchor="end">R₁</text>
+            <text x="164" y="111" font-size="11" font-weight="700" fill="#D97706" text-anchor="end" font-family="monospace" id="sch-r1">1.00 kΩ</text>
+            <!-- Wire R1 to Node -->
+            <line x1="190" y1="130" x2="190" y2="170" stroke="#1E3A5F" stroke-width="2.5"/>
+            <!-- R2 -->
+            <rect x="174" y="170" width="32" height="64" rx="5" fill="#E0F2FE" stroke="#0EA5E9" stroke-width="2.2"/>
+            <line x1="190" y1="234" x2="190" y2="262" stroke="#1E3A5F" stroke-width="2.5"/>
+            <text x="164" y="200" font-size="12" font-weight="800" fill="#1E3A5F" text-anchor="end">R₂</text>
+            <text x="164" y="215" font-size="11" font-weight="700" fill="#0284C7" text-anchor="end" font-family="monospace" id="sch-r2">4.70 kΩ</text>
+          </g>
+
+          <!-- Potentiometer Group -->
+          <g id="sch-pot-grp" class="hidden">
+            <rect x="174" y="66" width="32" height="168" rx="5" fill="#F1F5F9" stroke="#1E3A5F" stroke-width="2.4"/>
+            <line x1="190" y1="234" x2="190" y2="262" stroke="#1E3A5F" stroke-width="2.5"/>
+            <text x="164" y="145" font-size="12" font-weight="800" fill="#1E3A5F" text-anchor="end">10 kΩ</text>
+            <text x="164" y="160" font-size="11" font-weight="700" fill="#D97706" text-anchor="end">POT</text>
+            <!-- Moving Wiper -->
+            <g id="sch-wiper" transform="translate(0, 150)">
+              <polygon points="207,0 220,-6 220,6" fill="#D97706"/>
+              <line x1="220" y1="0" x2="260" y2="0" stroke="#D97706" stroke-width="2.5"/>
+            </g>
+          </g>
+
+          <!-- Output Node & Vout Probe -->
+          <circle id="node-dot" cx="190" cy="150" r="5" fill="#D97706" stroke="#fff" stroke-width="1.5"/>
+          <line id="vout-wire" x1="190" y1="150" x2="350" y2="150" stroke="#1E3A5F" stroke-width="2.5"/>
+
+          <!-- Switch & RL Branch -->
+          <g id="sch-load-branch">
+            <!-- Switch symbol -->
+            <circle cx="270" cy="150" r="3.5" fill="#1E3A5F"/>
+            <line id="sw-arm" x1="270" y1="150" x2="305" y2="150" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="305" cy="150" r="3.5" fill="#1E3A5F"/>
+            <line x1="305" y1="150" x2="350" y2="150" stroke="#1E3A5F" stroke-width="2.5"/>
+            <line x1="350" y1="150" x2="350" y2="174" stroke="#1E3A5F" stroke-width="2.5"/>
+            <rect x="334" y="174" width="32" height="60" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.2" id="rl-rect"/>
+            <line x1="350" y1="234" x2="350" y2="262" stroke="#1E3A5F" stroke-width="2.5"/>
+            <text x="374" y="202" font-size="12" font-weight="800" fill="#1E3A5F">R_L</text>
+            <text x="374" y="218" font-size="11" font-weight="700" fill="#DC2626" font-family="monospace" id="sch-rl">10.0 kΩ</text>
+          </g>
+
+          <!-- Vout Badge -->
+          <rect x="234" y="88" width="112" height="44" rx="8" fill="#1E3A5F"/>
+          <text x="290" y="105" font-size="10.5" font-weight="700" fill="#94A3B8" text-anchor="middle">ÇIKIŞ (V_out)</text>
+          <text x="290" y="124" font-size="15" font-weight="800" fill="#38BDF8" text-anchor="middle" font-family="monospace" id="sch-vout">3.86 V</text>
+
+          <!-- Current Labels -->
+          <text x="122" y="29" font-size="11" font-weight="700" fill="#0284C7" font-family="monospace" id="lbl-i1">I₁ = 1.14 mA</text>
+          <text x="208" y="250" font-size="11" font-weight="700" fill="#0284C7" font-family="monospace" id="lbl-i2">I₂ = 0.82 mA</text>
+          <text x="348" y="286" font-size="11" font-weight="700" fill="#DC2626" text-anchor="middle" font-family="monospace" id="lbl-il">I_L = 0.39 mA</text>
+
+          <!-- Animated Current Dots -->
+          <g id="div-dots"></g>
+        </svg>
+      </div>
+
+      <!-- Thevenin Equivalent Box -->
+      <div class="svg-box">
+        <div class="svg-caption">Thévenin Eşdeğer Devresi</div>
+        <svg id="thevenin-svg" viewBox="0 0 320 300" width="100%">
+          <!-- Outer Loop -->
+          <path d="M 55 126 L 55 56 L 120 56" fill="none" stroke="#1E3A5F" stroke-width="2.5"/>
+          <path d="M 196 56 L 260 56 L 260 116" fill="none" stroke="#1E3A5F" stroke-width="2.5"/>
+          <path d="M 55 174 L 55 244 L 260 244 L 260 184" fill="none" stroke="#1E3A5F" stroke-width="2.5"/>
+
+          <!-- Vth Source -->
+          <circle cx="55" cy="150" r="24" fill="#E0F2FE" stroke="#0EA5E9" stroke-width="2.5"/>
+          <text x="55" y="145" font-size="10.5" font-weight="800" fill="#1E3A5F" text-anchor="middle">V_th</text>
+          <text x="55" y="161" font-size="11" font-weight="800" fill="#0284C7" text-anchor="middle" font-family="monospace" id="th-vth">4.12 V</text>
+
+          <!-- Rth Resistor -->
+          <rect x="120" y="40" width="76" height="32" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+          <text x="158" y="30" font-size="11.5" font-weight="800" fill="#1E3A5F" text-anchor="middle">R_th = R₁ ∥ R₂</text>
+          <text x="158" y="61" font-size="12" font-weight="800" fill="#92400E" text-anchor="middle" font-family="monospace" id="th-rth">825 Ω</text>
+
+          <!-- Load RL on Thevenin -->
+          <rect x="244" y="116" width="32" height="68" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.2" id="th-rl-box"/>
+          <text x="284" y="146" font-size="11.5" font-weight="800" fill="#1E3A5F" text-anchor="start">R_L</text>
+          <text x="284" y="162" font-size="11" font-weight="700" fill="#DC2626" text-anchor="start" font-family="monospace" id="th-rl-txt">10.0 kΩ</text>
+
+          <!-- Explanation Box inside SVG -->
+          <rect x="86" y="112" width="128" height="82" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+          <text x="150" y="132" font-size="10.5" font-weight="700" fill="#1E3A5F" text-anchor="middle">Yük Formülü:</text>
+          <text x="150" y="151" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle" font-family="monospace">V_out = V_th · R_L</text>
+          <text x="150" y="165" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle" font-family="monospace">        / (R_th + R_L)</text>
+          <text x="150" y="185" font-size="11" font-weight="800" fill="#0EA5E9" text-anchor="middle" font-family="monospace" id="th-vout-check">= 3.81 V</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Numerical Readouts -->
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-title">Boşta Çıkış (V<sub>out,boş</sub>)</div>
+        <div class="metric-num" id="val-vunloaded">4.12 V</div>
+        <div class="metric-sub">V<sub>th</sub> (Yüksüz)</div>
+      </div>
+      <div class="metric-box highlight" id="box-vloaded">
+        <div class="metric-title">Yüklü Çıkış (V<sub>out,yüklü</sub>)</div>
+        <div class="metric-num" id="val-vloaded">3.81 V</div>
+        <div class="metric-sub" id="sub-vloaded">R_L = 10.0 kΩ bağlı</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-title">Thévenin Direnci (R<sub>th</sub>)</div>
+        <div class="metric-num" id="val-rth">825 Ω</div>
+        <div class="metric-sub">R₁ · R₂ / (R₁ + R₂)</div>
+      </div>
+      <div class="metric-box" id="box-drop">
+        <div class="metric-title">Gerilim Düşüşü</div>
+        <div class="metric-num" id="val-drop">%7.6</div>
+        <div class="metric-sub" id="sub-power">R₁ Gücü: 1.4 mW</div>
+      </div>
+    </div>
+
+    <!-- Gauge + Explanation -->
+    <div class="bottom-row">
+      <div class="gauge-card">
+        <svg width="190" height="115" viewBox="0 0 190 115">
+          <path d="M 20 95 A 75 75 0 0 1 170 95" fill="none" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round"/>
+          <path id="gauge-arc" d="M 20 95 A 75 75 0 0 1 170 95" fill="none" stroke="#0EA5E9" stroke-width="14" stroke-linecap="round" stroke-dasharray="235.6" stroke-dashoffset="200"/>
+          <text x="95" y="78" font-size="22" font-weight="800" fill="#1E3A5F" text-anchor="middle" font-family="monospace" id="gauge-pct">%7.6</text>
+          <text x="95" y="98" font-size="11" font-weight="700" fill="#64748B" text-anchor="middle">GERİLİM DÜŞÜŞÜ</text>
+        </svg>
+      </div>
+      <div class="explanation-box exp-amber" id="exp-box">
+        <strong id="exp-title">Orta Düzey Yüklenme</strong>
+        <span id="exp-text">Yük direnci R_L, Thévenin direnci R_th ile karşılaştırılabilir düzeyde. Hassas ölçüm için R_L ≥ 10 · R_th kuralı önerilir.</span>
+      </div>
+    </div>
+
+    <div class="formula-strip">
+      <div><span style="font-weight:700; color:var(--cobalt)">Formüller:</span> <span class="fmono">V_th = V_in · R₂/(R₁+R₂)</span> &nbsp;|&nbsp; <span class="fmono">R_th = R₁ ∥ R₂</span> &nbsp;|&nbsp; <span class="fmono">V_out,yüklü = V_th · R_L/(R_th + R_L)</span></div>
+      <div class="fmono" id="r2par-lbl">R₂ ∥ R_L = 3.20 kΩ</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // Log slider helper: 0..100 -> 100 Ohm to 100 kOhm (for R1, R2) and 10 Ohm to 1 MOhm (for RL)
+  function sliderToR(val, minR, maxR) {
+    const ratio = val / 100;
+    return minR * Math.pow(maxR / minR, ratio);
+  }
+  function rToSlider(r, minR, maxR) {
+    const clamped = Math.max(minR, Math.min(maxR, r));
+    return Math.round((Math.log(clamped / minR) / Math.log(maxR / minR)) * 100);
+  }
+  function fmtR(r) {
+    if (r >= 1e6) return `${(r / 1e6).toFixed(2)} MΩ`;
+    if (r >= 1000) return `${(r / 1000).toFixed(r >= 10000 ? 1 : 2)} kΩ`;
+    return `${r.toFixed(r < 100 ? 1 : 0)} Ω`;
+  }
+
+  const state = {
+    mode: 'fixed', // 'fixed' | 'pot'
+    vin: 5.0,
+    r1: 1000,
+    r2: 4700,
+    potPct: 50,
+    loadOn: true,
+    rl: 10000,
+    i1mA: 0,
+    i2mA: 0,
+    ilmA: 0
+  };
+
+  // Animated dots along I1 (source -> node), I2 (node -> GND), IL (node -> RL -> GND)
+  const dotsG = document.getElementById('div-dots');
+  const createDots = (n, color) => {
+    const arr = [];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('r', '3.6');
+      c.setAttribute('fill', color);
+      c.setAttribute('stroke', '#fff');
+      c.setAttribute('stroke-width', '1');
+      dotsG.appendChild(c);
+      arr.push(c);
+    }
+    return arr;
+  };
+  const d1 = createDots(6, '#0EA5E9');
+  const d2 = createDots(4, '#0284C7');
+  const dl = createDots(6, '#DC2626');
+
+  function lerpPath(pts, t) {
+    let lens = [], total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const l = Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1]);
+      lens.push(l); total += l;
+    }
+    let d = ((t % 1) + 1) % 1 * total;
+    for (let i = 0; i < lens.length; i++) {
+      if (d <= lens[i]) {
+        const f = d / lens[i];
+        return [pts[i][0] + f*(pts[i+1][0]-pts[i][0]), pts[i][1] + f*(pts[i+1][1]-pts[i][1])];
+      }
+      d -= lens[i];
+    }
+    return pts[0];
+  }
+
+  let off1 = 0, off2 = 0, offL = 0;
+  let lastT = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    const spd = (mA) => mA <= 0.005 ? 0 : Math.min(1.6, 0.14 + Math.log10(1 + mA * 4) * 0.45);
+    off1 = (off1 + spd(state.i1mA) * dt) % 1;
+    off2 = (off2 + spd(state.i2mA) * dt) % 1;
+    offL = (offL + spd(state.ilmA) * dt) % 1;
+
+    const p1 = [[52, 126], [52, 38], [190, 38], [190, 150]];
+    const p2 = [[190, 150], [190, 262], [52, 262], [52, 174]];
+    const pl = [[190, 150], [350, 150], [350, 262], [190, 262]];
+
+    d1.forEach((el, i) => {
+      const [x, y] = lerpPath(p1, off1 + i / d1.length);
+      el.setAttribute('cx', x.toFixed(1));
+      el.setAttribute('cy', y.toFixed(1));
+      el.setAttribute('opacity', state.i1mA > 0.005 ? '0.95' : '0');
+    });
+    d2.forEach((el, i) => {
+      const [x, y] = lerpPath(p2, off2 + i / d2.length);
+      el.setAttribute('cx', x.toFixed(1));
+      el.setAttribute('cy', y.toFixed(1));
+      el.setAttribute('opacity', state.i2mA > 0.005 ? '0.9' : '0');
+    });
+    dl.forEach((el, i) => {
+      const [x, y] = lerpPath(pl, offL + i / dl.length);
+      el.setAttribute('cx', x.toFixed(1));
+      el.setAttribute('cy', y.toFixed(1));
+      el.setAttribute('opacity', (state.loadOn && state.ilmA > 0.005) ? '0.95' : '0');
+    });
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  function getR1R2() {
+    if (state.mode === 'fixed') return [state.r1, state.r2];
+    const alpha = state.potPct / 100;
+    const r2 = Math.max(0.01, alpha * 10000);
+    const r1 = Math.max(0.01, (1 - alpha) * 10000);
+    return [r1, r2];
+  }
+
+  function updateUI() {
+    const [r1, r2] = getR1R2();
+    const vin = state.vin;
+    const vth = vin * (r2 / (r1 + r2));
+    const rth = (r1 * r2) / (r1 + r2);
+
+    let vOut = vth;
+    let r2ParL = r2;
+    let iL = 0;
+    let i1 = vin / (r1 + r2);
+    let i2 = i1;
+
+    if (state.loadOn) {
+      r2ParL = (r2 * state.rl) / (r2 + state.rl);
+      vOut = vin * (r2ParL / (r1 + r2ParL));
+      i1 = (vin - vOut) / r1;
+      i2 = vOut / r2;
+      iL = vOut / state.rl;
+    }
+
+    state.i1mA = i1 * 1000;
+    state.i2mA = i2 * 1000;
+    state.ilmA = iL * 1000;
+
+    const dropPct = vth > 1e-6 ? ((vth - vOut) / vth) * 100 : 0;
+    const pR1_mW = i1 * i1 * r1 * 1000;
+
+    // Labels
+    document.getElementById('vin-label').textContent = `${vin.toFixed(1)} V`;
+    document.getElementById('r1-label').textContent = fmtR(state.r1);
+    document.getElementById('r2-label').textContent = fmtR(state.r2);
+    document.getElementById('pot-label').textContent = `%${state.potPct}`;
+    document.getElementById('pot-split-txt').textContent = `R₁ = ${fmtR(r1)} | R₂ = ${fmtR(r2)}`;
+    document.getElementById('rl-label').textContent = fmtR(state.rl);
+
+    // Knob rotation (-135deg to +135deg)
+    const angle = -135 + (state.potPct / 100) * 270;
+    document.getElementById('knob-pointer').setAttribute('transform', `rotate(${angle} 34 34)`);
+
+    // Schematic updates
+    document.getElementById('sch-vin').textContent = `${vin.toFixed(1)} V`;
+    document.getElementById('sch-r1').textContent = fmtR(r1);
+    document.getElementById('sch-r2').textContent = fmtR(r2);
+    document.getElementById('sch-rl').textContent = fmtR(state.rl);
+    document.getElementById('sch-vout').textContent = `${vOut.toFixed(2)} V`;
+
+    // Wiper Y position on Pot (y from 230 down to 70 as alpha goes 0 -> 100%)
+    const wiperY = 230 - (state.potPct / 100) * 160;
+    if (state.mode === 'pot') {
+      document.getElementById('sch-wiper').setAttribute('transform', `translate(0, ${wiperY.toFixed(1)})`);
+      document.getElementById('node-dot').setAttribute('cy', wiperY.toFixed(1));
+      document.getElementById('vout-wire').setAttribute('d', '');
+      document.getElementById('vout-wire').setAttribute('x1', '260');
+      document.getElementById('vout-wire').setAttribute('y1', wiperY.toFixed(1));
+      document.getElementById('vout-wire').setAttribute('x2', '270');
+      document.getElementById('vout-wire').setAttribute('y2', '150');
+    } else {
+      document.getElementById('node-dot').setAttribute('cy', '150');
+      document.getElementById('vout-wire').setAttribute('x1', '190');
+      document.getElementById('vout-wire').setAttribute('y1', '150');
+      document.getElementById('vout-wire').setAttribute('x2', '270');
+      document.getElementById('vout-wire').setAttribute('y2', '150');
+    }
+
+    // Load switch arm in schematic
+    const swArm = document.getElementById('sw-arm');
+    if (state.loadOn) {
+      swArm.setAttribute('x2', '305');
+      swArm.setAttribute('y2', '150');
+      document.getElementById('rl-rect').setAttribute('opacity', '1');
+      document.getElementById('load-status-txt').textContent = 'Bağlı — Gerilim bölücü yükleniyor';
+    } else {
+      swArm.setAttribute('x2', '300');
+      swArm.setAttribute('y2', '132');
+      document.getElementById('rl-rect').setAttribute('opacity', '0.35');
+      document.getElementById('load-status-txt').textContent = 'Açık — Devre boşta (yüksüz)';
+    }
+
+    document.getElementById('lbl-i1').textContent = `I₁ = ${state.i1mA.toFixed(2)} mA`;
+    document.getElementById('lbl-i2').textContent = `I₂ = ${state.i2mA.toFixed(2)} mA`;
+    document.getElementById('lbl-il').textContent = state.loadOn ? `I_L = ${state.ilmA.toFixed(2)} mA` : 'I_L = 0.00 mA';
+
+    // Thevenin SVG
+    document.getElementById('th-vth').textContent = `${vth.toFixed(2)} V`;
+    document.getElementById('th-rth').textContent = fmtR(rth);
+    document.getElementById('th-rl-txt').textContent = state.loadOn ? fmtR(state.rl) : '∞ (Açık)';
+    document.getElementById('th-rl-box').setAttribute('opacity', state.loadOn ? '1' : '0.3');
+    document.getElementById('th-vout-check').textContent = `= ${vOut.toFixed(2)} V`;
+
+    // Readout cards
+    document.getElementById('val-vunloaded').textContent = `${vth.toFixed(2)} V`;
+    document.getElementById('val-vloaded').textContent = `${vOut.toFixed(2)} V`;
+    document.getElementById('sub-vloaded').textContent = state.loadOn ? `R_L = ${fmtR(state.rl)} bağlı` : 'Yük ayrıldı (Boşta)';
+    document.getElementById('val-rth').textContent = fmtR(rth);
+    document.getElementById('val-drop').textContent = `%${dropPct.toFixed(1)}`;
+    document.getElementById('sub-power').textContent = `R₁ Gücü: ${pR1_mW.toFixed(1)} mW`;
+    document.getElementById('r2par-lbl').textContent = state.loadOn ? `R₂ ∥ R_L = ${fmtR(r2ParL)}` : `R₂ ∥ R_L = ${fmtR(r2)} (Boşta)`;
+
+    // Rule badge
+    const ratio = state.loadOn ? (state.rl / Math.max(0.01, rth)) : Infinity;
+    document.getElementById('rule-badge').textContent = state.loadOn
+      ? `R_L / R_th = ${ratio >= 100 ? ratio.toFixed(0) : ratio.toFixed(1)}×`
+      : 'R_L = ∞ (Yüksüz)';
+
+    // Gauge Arc (total length = pi * 75 = 235.62)
+    const arcLen = 235.62;
+    const fillFrac = Math.min(1, Math.max(0, dropPct / 100));
+    const arcEl = document.getElementById('gauge-arc');
+    arcEl.setAttribute('stroke-dashoffset', (arcLen * (1 - fillFrac)).toFixed(1));
+    arcEl.setAttribute('stroke', dropPct > 20 ? '#DC2626' : (dropPct > 5 ? '#D97706' : '#16A34A'));
+    document.getElementById('gauge-pct').textContent = `%${dropPct.toFixed(1)}`;
+
+    // Explanation & Warnings
+    const expBox = document.getElementById('exp-box');
+    const expTitle = document.getElementById('exp-title');
+    const expText = document.getElementById('exp-text');
+    const boxDrop = document.getElementById('box-drop');
+
+    if (!state.loadOn) {
+      expBox.className = 'explanation-box exp-info';
+      expTitle.textContent = 'Boşta Çalışma (Yük Bağlı Değil)';
+      expText.textContent = `Çıkıştan akım çekilmediği için çıkış gerilimi ideal değere (V_th = ${vth.toFixed(2)} V) eşittir. R_L anahtarını açarak yük etkisini gözlemleyin.`;
+      boxDrop.className = 'metric-box';
+    } else if (state.rl <= 50) {
+      expBox.className = 'explanation-box exp-danger';
+      expTitle.textContent = `Motor / Düşük Empedans Yükü Çöküşü (%${dropPct.toFixed(1)} Düşüş!)`;
+      expText.textContent = `DC motor gibi düşük dirençli bir yük (${fmtR(state.rl)}), R_th (${fmtR(rth)}) ile seri hale geldiğinde tüm gerilim R₁ üzerinde düşer! Çıkış ${vth.toFixed(2)} V'tan ${vOut.toFixed(2)} V'a çöker. Motor sürmek için gerilim bölücü değil regülatör veya MOSFET/transistör kullanılmalıdır.`;
+      boxDrop.className = 'metric-box warn';
+    } else if (dropPct > 15) {
+      expBox.className = 'explanation-box exp-danger';
+      expTitle.textContent = `Ciddi Yüklenme Etkisi (%${dropPct.toFixed(1)} Gerilim Düşüşü)`;
+      expText.textContent = `R_L (${fmtR(state.rl)}), R_th (${fmtR(rth)}) değerinden yeterince büyük değil. Gerilim bölücü kararlılığı için R_L ≥ 10 · R_th (${fmtR(rth * 10)}) seçilmeli veya araya Op-Amp gerilim izleyici (buffer) eklenmelidir.`;
+      boxDrop.className = 'metric-box warn';
+    } else if (dropPct > 5) {
+      expBox.className = 'explanation-box exp-amber';
+      expTitle.textContent = `Orta Düzey Yüklenme (%${dropPct.toFixed(1)} Düşüş)`;
+      expText.textContent = `R_L / R_th = ${ratio.toFixed(1)}×. Ölçüm veya referans gerilimi için kabul edilebilir olsa da %5'in altında hata için R_L ≥ 10 · R_th önerilir.`;
+      boxDrop.className = 'metric-box';
+    } else {
+      expBox.className = 'explanation-box exp-ok';
+      expTitle.textContent = `İdeal Yük Koşulu (R_L ≥ 10 · R_th Sağlandı!)`;
+      expText.textContent = `Yük direnci Thévenin direncinin ${ratio.toFixed(1)} katı olduğu için gerilim düşüşü yalnızca %${dropPct.toFixed(1)} düzeyindedir. Çıkış gerilimi kararlıdır.`;
+      boxDrop.className = 'metric-box';
+    }
+
+    // Mini Vout vs RL Curve (10 Ohm to 100 kOhm)
+    const minRL = 10, maxRL = 100000;
+    const x0 = 38, w = 276, y0 = 10, h = 106;
+    const toY = (v) => y0 + h - (v / Math.max(1, vin)) * h;
+    const yUnl = toY(vth);
+    document.getElementById('curve-unloaded').setAttribute('y1', yUnl.toFixed(1));
+    document.getElementById('curve-unloaded').setAttribute('y2', yUnl.toFixed(1));
+    document.getElementById('curve-vunloaded-lbl').setAttribute('y', Math.max(20, yUnl - 4).toFixed(1));
+    document.getElementById('curve-vunloaded-lbl').textContent = `V_boş = ${vth.toFixed(2)}V`;
+    document.getElementById('curve-ymax').textContent = `${vin.toFixed(0)}V`;
+
+    let dPath = '';
+    for (let i = 0; i <= 60; i++) {
+      const f = i / 60;
+      const rlSample = minRL * Math.pow(maxRL / minRL, f);
+      const vSample = vth * (rlSample / (rth + rlSample));
+      const px = x0 + f * w;
+      const py = toY(vSample);
+      dPath += (i === 0 ? 'M' : 'L') + `${px.toFixed(1)} ${py.toFixed(1)} `;
+    }
+    document.getElementById('curve-path').setAttribute('d', dPath);
+
+    const dotRL = Math.max(minRL, Math.min(maxRL, state.loadOn ? state.rl : maxRL));
+    const dotF = Math.log(dotRL / minRL) / Math.log(maxRL / minRL);
+    const dotX = x0 + dotF * w;
+    const dotY = toY(state.loadOn ? vOut : vth);
+    document.getElementById('curve-dot').setAttribute('cx', dotX.toFixed(1));
+    document.getElementById('curve-dot').setAttribute('cy', dotY.toFixed(1));
+  }
+
+  window.setMode = (mode) => {
+    state.mode = mode;
+    document.getElementById('btn-mode-fixed').classList.toggle('active', mode === 'fixed');
+    document.getElementById('btn-mode-pot').classList.toggle('active', mode === 'pot');
+    document.getElementById('fixed-controls').classList.toggle('hidden', mode !== 'fixed');
+    document.getElementById('pot-controls').classList.toggle('hidden', mode !== 'pot');
+    document.getElementById('sch-fixed-grp').classList.toggle('hidden', mode !== 'fixed');
+    document.getElementById('sch-pot-grp').classList.toggle('hidden', mode !== 'pot');
+    document.getElementById('main-sch-caption').textContent = mode === 'fixed'
+      ? 'Sabit Gerilim Bölücü & Yük Şeması'
+      : '10 kΩ Potansiyometre & Yük Şeması';
+    updateUI();
+  };
+
+  window.setRL = (ohms) => {
+    state.rl = ohms;
+    state.loadOn = true;
+    document.getElementById('load-toggle').checked = true;
+    document.getElementById('rl-slider').value = rToSlider(ohms, 10, 1000000);
+    updateUI();
+  };
+
+  window.applyPreset = (key) => {
+    if (key === 'ytu' || key === 'reset') {
+      setMode('fixed');
+      state.vin = 5.0; state.r1 = 1000; state.r2 = 4700; state.rl = 10000; state.loadOn = true;
+    } else if (key === 'equal') {
+      setMode('fixed');
+      state.vin = 10.0; state.r1 = 4700; state.r2 = 4700; state.rl = 100000; state.loadOn = true;
+    } else if (key === 'motor') {
+      setMode('fixed');
+      state.vin = 5.0; state.r1 = 1000; state.r2 = 4700; state.rl = 15; state.loadOn = true;
+    }
+    document.getElementById('vin-slider').value = state.vin;
+    document.getElementById('r1-slider').value = rToSlider(state.r1, 100, 100000);
+    document.getElementById('r2-slider').value = rToSlider(state.r2, 100, 100000);
+    document.getElementById('rl-slider').value = rToSlider(state.rl, 10, 1000000);
+    document.getElementById('load-toggle').checked = state.loadOn;
+    updateUI();
+  };
+
+  document.getElementById('vin-slider').addEventListener('input', (e) => {
+    state.vin = parseFloat(e.target.value); updateUI();
+  });
+  document.getElementById('r1-slider').addEventListener('input', (e) => {
+    state.r1 = Math.round(sliderToR(parseInt(e.target.value, 10), 100, 100000)); updateUI();
+  });
+  document.getElementById('r2-slider').addEventListener('input', (e) => {
+    state.r2 = Math.round(sliderToR(parseInt(e.target.value, 10), 100, 100000)); updateUI();
+  });
+  document.getElementById('pot-slider').addEventListener('input', (e) => {
+    state.potPct = parseInt(e.target.value, 10); updateUI();
+  });
+  document.getElementById('rl-slider').addEventListener('input', (e) => {
+    state.rl = Math.round(sliderToR(parseInt(e.target.value, 10), 10, 1000000)); updateUI();
+  });
+  document.getElementById('load-toggle').addEventListener('change', (e) => {
+    state.loadOn = e.target.checked; updateUI();
+  });
+
+  // Init sliders from standard defaults
+  applyPreset('ytu');
+})();
+</script>
+</body>
+</html>

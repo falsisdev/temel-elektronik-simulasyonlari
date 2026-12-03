@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LED ve Breadboard Devre Simülatörü | Elektronik Simülasyonları</title>
+<style>
+  :root {
+    --cobalt: #1E3A5F;
+    --cobalt-dark: #142842;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --cyan: #0EA5E9;
+    --cyan-soft: #E0F2FE;
+    --slate: #334155;
+    --slate-light: #64748B;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --danger: #DC2626;
+    --danger-soft: #FEE2E2;
+    --success: #16A34A;
+    --success-soft: #DCFCE7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--slate);
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, var(--cobalt) 0%, var(--cobalt-dark) 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--amber);
+    box-shadow: 0 2px 10px rgba(30, 58, 95, 0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    background: var(--amber);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+  header p { font-size: 12.5px; color: #CBD5E1; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.24); transform: translateY(-1px); }
+  .btn-reset { background: var(--amber); border-color: var(--amber); }
+  .btn-reset:hover { background: #B45309; }
+
+  main {
+    max-width: 1360px;
+    margin: 18px auto;
+    padding: 0 16px 24px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cobalt);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+
+  /* PSU Panel */
+  .psu-screen {
+    background: #0B1220;
+    border: 2px solid #1E293B;
+    border-radius: 10px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .psu-metric {
+    background: #111827;
+    border: 1px solid #1F2937;
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .psu-label { font-size: 10.5px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; }
+  .psu-val {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: #38BDF8;
+    margin-top: 2px;
+  }
+  .psu-val.amber { color: #FBBF24; }
+  .mode-pills { display: flex; gap: 8px; margin-bottom: 12px; }
+  .mode-pill {
+    flex: 1;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    color: #94A3B8;
+    background: #F8FAFC;
+  }
+  .mode-pill.active-cv {
+    background: var(--success-soft);
+    color: var(--success);
+    border-color: #86EFAC;
+  }
+  .mode-pill.active-cc {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: #FCA5A5;
+  }
+
+  .control-group { margin-bottom: 12px; }
+  .control-group:last-child { margin-bottom: 0; }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .control-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--cobalt);
+    background: var(--cyan-soft);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 12.5px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cobalt);
+    cursor: pointer;
+    height: 6px;
+  }
+
+  /* Resistor & LED Chips */
+  .chip-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .chip {
+    border: 1.5px solid var(--border);
+    background: #F8FAFC;
+    border-radius: 8px;
+    padding: 7px 4px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate);
+    transition: all 0.14s ease;
+  }
+  .chip:hover { border-color: var(--cyan); background: #F0F9FF; }
+  .chip.active {
+    background: var(--cobalt);
+    color: #fff;
+    border-color: var(--cobalt);
+    box-shadow: 0 2px 6px rgba(30, 58, 95, 0.25);
+  }
+  .led-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .led-chip {
+    border: 1.5px solid var(--border);
+    background: #F8FAFC;
+    border-radius: 8px;
+    padding: 7px 4px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--slate);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+  }
+  .led-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.2);
+  }
+  .led-chip.active {
+    border-color: var(--cobalt);
+    background: var(--cyan-soft);
+    color: var(--cobalt);
+  }
+
+  .band-preview {
+    margin-top: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  /* Lab Stage */
+  .stage-card { display: flex; flex-direction: column; gap: 14px; }
+  .board-wrap {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    overflow: hidden;
+  }
+  svg#breadboard-svg { width: 100%; height: auto; display: block; }
+
+  /* Readout Grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 720px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .metric-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .metric-box.warn {
+    background: var(--danger-soft);
+    border-color: #FCA5A5;
+  }
+  .metric-box.ok {
+    background: var(--success-soft);
+    border-color: #86EFAC;
+  }
+  .metric-title { font-size: 11px; color: var(--slate-light); font-weight: 600; text-transform: uppercase; }
+  .metric-num {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--cobalt);
+    margin: 2px 0;
+  }
+  .metric-sub { font-size: 11px; color: var(--slate-light); font-family: var(--mono); }
+
+  /* Power bar & Alerts */
+  .power-bar-wrap {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .power-bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .bar-track {
+    height: 11px;
+    background: #E2E8F0;
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--cyan);
+    border-radius: 99px;
+    transition: width 0.15s ease, background-color 0.15s ease;
+  }
+  .alert-stack { display: flex; flex-direction: column; gap: 8px; }
+  .alert {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid transparent;
+  }
+  .alert-danger { background: var(--danger-soft); color: #991B1B; border-color: #FCA5A5; }
+  .alert-amber { background: var(--amber-soft); color: #92400E; border-color: #FCD34D; }
+  .alert-info { background: var(--cyan-soft); color: #075985; border-color: #7DD3FC; }
+  .alert-ok { background: var(--success-soft); color: #166534; border-color: #86EFAC; }
+
+  .formula-box {
+    background: #F8FAFC;
+    border-left: 4px solid var(--cobalt);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12.5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .formula-mono { font-family: var(--mono); color: var(--cobalt); font-weight: 700; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate);
+  }
+  .toggle-btn {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--cobalt);
+    cursor: pointer;
+  }
+  .toggle-btn.active { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+
+    .card, .panel, .metric-box, .btn { transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.2s ease; }
+    .card:hover, .panel:hover { box-shadow: 0 8px 22px rgba(15,23,42,0.07); }
+    svg path, svg rect, svg circle, svg line { transition: all 0.18s ease-out; }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    main, .grid, .layout { animation: fadeSlideIn 0.4s ease-out both; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="badge">Simülatör 1</span>
+    <div>
+      <h1>LED &amp; Breadboard Temel Devre Simülatörü</h1>
+      <p>Etkileşimli Laboratuvar — DC Güç Kaynağı, Ohm Kanunu ve 1/4 W Direnç Güç Analizi</p>
+    </div>
+  </div>
+  <div class="presets">
+    <button class="btn" onclick="applyPreset('ytu')">Standart Lab (5V, 330Ω, Kırmızı)</button>
+    <button class="btn" onclick="applyPreset('blue')">Mavi LED (5V, 220Ω)</button>
+    <button class="btn" onclick="applyPreset('overload')">Aşırı Akım Testi (12V, 220Ω)</button>
+    <button class="btn btn-reset" onclick="applyPreset('reset')">Sıfırla</button>
+  </div>
+</header>
+
+<main>
+  <section class="stack">
+    <!-- DC PSU Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>Ayarlı DC Güç Kaynağı (PSU)</span>
+        <span style="font-size:11px; color:var(--slate-light)">0 – 12 V</span>
+      </div>
+      <div class="psu-screen">
+        <div class="psu-metric">
+          <div class="psu-label">Çıkış Gerilimi</div>
+          <div class="psu-val" id="psu-v-disp">5.00 V</div>
+        </div>
+        <div class="psu-metric">
+          <div class="psu-label">Çıkış Akımı</div>
+          <div class="psu-val amber" id="psu-i-disp">9.39 mA</div>
+        </div>
+      </div>
+      <div class="mode-pills">
+        <div class="mode-pill active-cv" id="pill-cv">CV (Sabit Gerilim)</div>
+        <div class="mode-pill" id="pill-cc">CC (Akım Sınırlama)</div>
+      </div>
+      <div class="control-group">
+        <div class="control-header">
+          <span>Kaynak Gerilimi (V<sub>S</sub>)</span>
+          <span class="control-val" id="vs-label">5.0 V</span>
+        </div>
+        <input type="range" id="vs-slider" min="0" max="12" step="0.1" value="5.0">
+      </div>
+      <div class="control-group">
+        <div class="control-header">
+          <span>Akım Sınırı (I<sub>limit</sub>)</span>
+          <span class="control-val" id="ilim-label">45 mA</span>
+        </div>
+        <input type="range" id="ilim-slider" min="5" max="100" step="1" value="45">
+      </div>
+    </div>
+
+    <!-- Resistor Selector Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>Seri Akım Sınırlama Direnci (R)</span>
+        <span style="font-size:11px; color:var(--amber)">Maks. 250 mW (1/4 W)</span>
+      </div>
+      <div class="chip-grid" id="resistor-chips">
+        <button class="chip" data-r="220">220 Ω</button>
+        <button class="chip active" data-r="330">330 Ω</button>
+        <button class="chip" data-r="1000">1 kΩ</button>
+        <button class="chip" data-r="2200">2.2 kΩ</button>
+        <button class="chip" data-r="4700">4.7 kΩ</button>
+      </div>
+      <div class="band-preview">
+        <div>
+          <div style="font-weight:700; color:var(--cobalt)" id="band-title">330 Ω ±%5</div>
+          <div style="font-size:11.5px; color:var(--slate-light)" id="band-names">Turuncu - Turuncu - Kahverengi - Altın</div>
+        </div>
+        <svg width="118" height="32" viewBox="0 0 118 32" id="mini-resistor-svg">
+          <line x1="2" y1="16" x2="116" y2="16" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="20" y="6" width="78" height="20" rx="7" fill="#E8D2A6" stroke="#B69B6D" stroke-width="1.5"/>
+          <rect id="mb1" x="30" y="6" width="7" height="20" fill="#EA580C"/>
+          <rect id="mb2" x="43" y="6" width="7" height="20" fill="#EA580C"/>
+          <rect id="mb3" x="56" y="6" width="7" height="20" fill="#78350F"/>
+          <rect id="mb4" x="78" y="6" width="6" height="20" fill="#D97706"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- LED Color Selector Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>LED Seçimi (V<sub>F</sub> Eşik Gerilimi)</span>
+        <span style="font-size:11px; color:var(--danger)">I<sub>F,maks</sub> = 30 mA</span>
+      </div>
+      <div class="led-grid" id="led-chips">
+        <button class="led-chip active" data-led="red">
+          <span class="led-dot" style="background:#EF4444"></span>
+          <span>Kırmızı</span>
+          <span style="font-size:10px; color:var(--slate-light)">1.9 V</span>
+        </button>
+        <button class="led-chip" data-led="yellow">
+          <span class="led-dot" style="background:#FACC15"></span>
+          <span>Sarı</span>
+          <span style="font-size:10px; color:var(--slate-light)">2.0 V</span>
+        </button>
+        <button class="led-chip" data-led="green">
+          <span class="led-dot" style="background:#22C55E"></span>
+          <span>Yeşil</span>
+          <span style="font-size:10px; color:var(--slate-light)">2.2 V</span>
+        </button>
+        <button class="led-chip" data-led="blue">
+          <span class="led-dot" style="background:#3B82F6"></span>
+          <span>Mavi</span>
+          <span style="font-size:10px; color:var(--slate-light)">3.1 V</span>
+        </button>
+        <button class="led-chip" data-led="white">
+          <span class="led-dot" style="background:#F8FAFC"></span>
+          <span>Beyaz</span>
+          <span style="font-size:10px; color:var(--slate-light)">3.1 V</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Stage -->
+  <section class="card stage-card">
+    <div class="card-title">
+      <span>Breadboard Devre Görünümü &amp; Canlı Akım Akışı</span>
+      <div class="toggle-row">
+        <span>Akış Yönü:</span>
+        <button class="toggle-btn active" id="flow-conv" onclick="setFlowMode('conv')">Konvansiyonel (+ → −)</button>
+        <button class="toggle-btn" id="flow-elec" onclick="setFlowMode('elec')">Elektron (− → +)</button>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <svg id="breadboard-svg" viewBox="0 0 820 380" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="led-glow-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" id="glow-stop-0" stop-color="#EF4444" stop-opacity="0.95"/>
+            <stop offset="45%" id="glow-stop-1" stop-color="#EF4444" stop-opacity="0.45"/>
+            <stop offset="100%" id="glow-stop-2" stop-color="#EF4444" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="heat-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#DC2626" stop-opacity="0.65"/>
+            <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="soft-shadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.18"/>
+          </filter>
+        </defs>
+
+        <!-- Breadboard Base -->
+        <rect x="20" y="25" width="780" height="330" rx="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2" filter="url(#soft-shadow)"/>
+        <rect x="34" y="40" width="752" height="300" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+        <!-- Top Power Rail (+ Red, - Blue) -->
+        <line x1="56" y1="62" x2="764" y2="62" stroke="#EF4444" stroke-width="2.5" opacity="0.7"/>
+        <text x="41" y="66" font-size="15" font-weight="800" fill="#DC2626">+</text>
+        <line x1="56" y1="86" x2="764" y2="86" stroke="#2563EB" stroke-width="2.5" opacity="0.7"/>
+        <text x="41" y="90" font-size="16" font-weight="800" fill="#2563EB">−</text>
+
+        <!-- Bottom Power Rail -->
+        <line x1="56" y1="296" x2="764" y2="296" stroke="#EF4444" stroke-width="2.5" opacity="0.7"/>
+        <text x="41" y="300" font-size="15" font-weight="800" fill="#DC2626">+</text>
+        <line x1="56" y1="320" x2="764" y2="320" stroke="#2563EB" stroke-width="2.5" opacity="0.7"/>
+        <text x="41" y="324" font-size="16" font-weight="800" fill="#2563EB">−</text>
+
+        <!-- Center IC Channel -->
+        <rect x="46" y="182" width="728" height="22" rx="4" fill="#E2E8F0"/>
+        <text x="410" y="197" font-size="11" font-weight="700" fill="#64748B" text-anchor="middle">ORTA KANAL (İZOLE)</text>
+
+        <!-- Active Node Highlights (5-hole vertical strips) -->
+        <rect x="201" y="110" width="18" height="68" rx="4" fill="#E0F2FE" stroke="#0EA5E9" stroke-width="1"/>
+        <rect x="401" y="110" width="18" height="68" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+        <rect x="521" y="110" width="18" height="68" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1"/>
+
+        <!-- Breadboard Holes Generated by JS -->
+        <g id="bb-holes"></g>
+
+        <!-- PSU Input Terminals on Left -->
+        <g transform="translate(52, 48)">
+          <rect x="0" y="0" width="76" height="48" rx="7" fill="#1E3A5F" stroke="#0F172A" stroke-width="1.5"/>
+          <text x="38" y="18" font-size="10.5" font-weight="700" fill="#94A3B8" text-anchor="middle">DC PSU</text>
+          <text x="38" y="36" font-size="13" font-weight="800" fill="#38BDF8" text-anchor="middle" font-family="monospace" id="svg-vpsu">5.00 V</text>
+        </g>
+
+        <!-- Jumper Wire 1: + Rail (col 130, y=62) down to Strip A (x=210, y=122) -->
+        <path id="wire-pos" d="M 132 62 L 210 62 L 210 122" fill="none" stroke="#DC2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="132" cy="62" r="4" fill="#991B1B"/>
+        <circle cx="210" cy="122" r="4" fill="#991B1B"/>
+
+        <!-- Resistor Heat Halo -->
+        <ellipse id="res-heat-halo" cx="310" cy="146" rx="58" ry="26" fill="url(#heat-glow)" opacity="0"/>
+
+        <!-- Resistor from Strip A (x=210, y=146) to Strip B (x=410, y=146) -->
+        <g id="bb-resistor">
+          <path d="M 210 146 L 258 146 M 362 146 L 410 146" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="210" cy="146" r="3.5" fill="#334155"/>
+          <circle cx="410" cy="146" r="3.5" fill="#334155"/>
+          <rect x="258" y="131" width="104" height="30" rx="10" fill="#E8D2A6" stroke="#A88A5B" stroke-width="1.8" filter="url(#soft-shadow)"/>
+          <rect id="bb-b1" x="272" y="131" width="9" height="30" fill="#EA580C"/>
+          <rect id="bb-b2" x="290" y="131" width="9" height="30" fill="#EA580C"/>
+          <rect id="bb-b3" x="308" y="131" width="9" height="30" fill="#78350F"/>
+          <rect id="bb-b4" x="338" y="131" width="8" height="30" fill="#D97706"/>
+          <text x="310" y="122" font-size="12" font-weight="800" fill="#1E3A5F" text-anchor="middle" id="svg-res-label">R = 330 Ω</text>
+        </g>
+
+        <!-- LED from Strip B (Anode x=410, y=158) to Strip C (Cathode x=530, y=158) -->
+        <g id="bb-led">
+          <!-- Brightness Halo -->
+          <circle id="led-halo" cx="470" cy="142" r="56" fill="url(#led-glow-grad)" opacity="0.5"/>
+          <!-- Leads -->
+          <path d="M 410 158 L 410 142 L 452 142" fill="none" stroke="#64748B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 488 142 L 530 142 L 530 158" fill="none" stroke="#64748B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="410" cy="158" r="3.5" fill="#334155"/>
+          <circle cx="530" cy="158" r="3.5" fill="#334155"/>
+          <!-- Anode/Cathode markings -->
+          <text x="410" y="118" font-size="11" font-weight="800" fill="#D97706" text-anchor="middle">A (+)</text>
+          <text x="530" y="118" font-size="11" font-weight="800" fill="#2563EB" text-anchor="middle">K (−)</text>
+          <!-- LED Body (Dome top-side view) -->
+          <circle id="led-body" cx="470" cy="142" r="21" fill="#EF4444" stroke="#991B1B" stroke-width="2" filter="url(#soft-shadow)"/>
+          <ellipse id="led-core" cx="470" cy="142" rx="11" ry="11" fill="#FCA5A5" opacity="0.65"/>
+          <circle cx="463" cy="134" r="4" fill="#FFFFFF" opacity="0.55"/>
+          <!-- Cathode flat notch indicator -->
+          <line x1="490" y1="131" x2="490" y2="153" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+          <text x="470" y="176" font-size="11.5" font-weight="700" fill="#334155" text-anchor="middle" id="svg-led-label">Kırmızı LED (1.9V)</text>
+        </g>
+
+        <!-- Jumper Wire 2: Strip C (x=530, y=122) to - Rail (x=530, y=86) back to PSU GND (x=132, y=86) -->
+        <path id="wire-neg" d="M 530 122 L 530 86 L 132 86" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="530" cy="122" r="4" fill="#1E40AF"/>
+        <circle cx="530" cy="86" r="4" fill="#1E40AF"/>
+
+        <!-- Live Schematic Callout inside Bottom Breadboard Area -->
+        <g transform="translate(60, 218)">
+          <rect x="0" y="0" width="700" height="62" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+          <text x="16" y="23" font-size="12" font-weight="700" fill="#1E3A5F">DEVRE DÜĞÜM ANALİZİ (Kirchhoff Gerilim Kanunu):</text>
+          <text x="16" y="45" font-size="13" font-weight="700" fill="#334155" font-family="monospace" id="kvl-text">V_PSU (5.00 V) = V_R (3.10 V) + V_LED (1.90 V)   |   I_F = 9.39 mA</text>
+        </g>
+
+        <!-- Animated Current Dots Layer -->
+        <g id="current-dots-layer"></g>
+      </svg>
+    </div>
+
+    <!-- Numerical Readouts -->
+    <div class="metrics-grid">
+      <div class="metric-box" id="box-if">
+        <div class="metric-title">LED Akımı (I<sub>F</sub>)</div>
+        <div class="metric-num" id="val-if">9.39 mA</div>
+        <div class="metric-sub" id="sub-if">Sınır: 30.0 mA</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-title">Direnç Gerilimi (V<sub>R</sub>)</div>
+        <div class="metric-num" id="val-vr">3.10 V</div>
+        <div class="metric-sub">V<sub>R</sub> = I<sub>F</sub> · R</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-title">LED Gerilimi (V<sub>LED</sub>)</div>
+        <div class="metric-num" id="val-vled">1.90 V</div>
+        <div class="metric-sub" id="sub-vled">İletimde (Eşik: 1.9 V)</div>
+      </div>
+      <div class="metric-box" id="box-pr">
+        <div class="metric-title">Direnç Gücü (P<sub>R</sub>)</div>
+        <div class="metric-num" id="val-pr">29.1 mW</div>
+        <div class="metric-sub">P<sub>R</sub> = I² · R</div>
+      </div>
+    </div>
+
+    <!-- 250 mW Power Bar -->
+    <div class="power-bar-wrap">
+      <div class="power-bar-head">
+        <span>1/4 W (250 mW) Direnç Güç Tüketimi</span>
+        <span style="font-family:var(--mono)" id="pwr-pct">29.1 / 250 mW (%11.6)</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="pwr-bar"></div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert-stack" id="alert-box"></div>
+
+    <!-- Formula Reference -->
+    <div class="formula-box">
+      <div><span style="font-weight:700; color:var(--cobalt)">Ders Formülleri:</span> <span class="formula-mono">I_F = (V_PSU − V_F) / R</span> &nbsp;|&nbsp; <span class="formula-mono">P_R = I_F² · R</span> &nbsp;|&nbsp; <span class="formula-mono">P_LED = V_F · I_F</span></div>
+      <div style="font-size:12px; color:var(--slate-light)" id="pled-readout">LED Gücü: 17.8 mW</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const RESISTORS = {
+    220:  { label: '220 Ω',  names: 'Kırmızı - Kırmızı - Kahverengi - Altın', bands: ['#DC2626', '#DC2626', '#78350F', '#D97706'] },
+    330:  { label: '330 Ω',  names: 'Turuncu - Turuncu - Kahverengi - Altın', bands: ['#EA580C', '#EA580C', '#78350F', '#D97706'] },
+    1000: { label: '1 kΩ',   names: 'Kahverengi - Siyah - Kırmızı - Altın',  bands: ['#78350F', '#0F172A', '#DC2626', '#D97706'] },
+    2200: { label: '2.2 kΩ', names: 'Kırmızı - Kırmızı - Kırmızı - Altın',   bands: ['#DC2626', '#DC2626', '#DC2626', '#D97706'] },
+    4700: { label: '4.7 kΩ', names: 'Sarı - Mor - Kırmızı - Altın',          bands: ['#EAB308', '#7E22CE', '#DC2626', '#D97706'] }
+  };
+
+  const LEDS = {
+    red:    { name: 'Kırmızı', vf: 1.9, color: '#EF4444', stroke: '#991B1B', core: '#FCA5A5' },
+    yellow: { name: 'Sarı',    vf: 2.0, color: '#FACC15', stroke: '#A16207', core: '#FEF08A' },
+    green:  { name: 'Yeşil',   vf: 2.2, color: '#22C55E', stroke: '#166534', core: '#86EFAC' },
+    blue:   { name: 'Mavi',    vf: 3.1, color: '#3B82F6', stroke: '#1E40AF', core: '#93C5FD' },
+    white:  { name: 'Beyaz',   vf: 3.1, color: '#E2E8F0', stroke: '#64748B', core: '#FFFFFF' }
+  };
+
+  const state = {
+    vs: 5.0,
+    ilim: 45, // mA
+    r: 330,
+    led: 'red',
+    flowMode: 'conv', // 'conv' or 'elec'
+    ifMa: 0
+  };
+
+  // Generate breadboard holes
+  const holesG = document.getElementById('bb-holes');
+  let holesMarkup = '';
+  for (let x = 140; x <= 740; x += 20) {
+    holesMarkup += `<circle cx="${x}" cy="62" r="2.6" fill="#334155" opacity="0.45"/>`;
+    holesMarkup += `<circle cx="${x}" cy="86" r="2.6" fill="#334155" opacity="0.45"/>`;
+    holesMarkup += `<circle cx="${x}" cy="296" r="2.6" fill="#334155" opacity="0.45"/>`;
+    holesMarkup += `<circle cx="${x}" cy="320" r="2.6" fill="#334155" opacity="0.45"/>`;
+  }
+  const topRows = [118, 132, 146, 160, 174];
+  for (let x = 90; x <= 750; x += 20) {
+    for (const y of topRows) {
+      holesMarkup += `<circle cx="${x}" cy="${y}" r="2.8" fill="#475569" opacity="0.55"/>`;
+    }
+    for (let ry = 216; ry <= 272; ry += 14) {
+      holesMarkup += `<circle cx="${x}" cy="${ry}" r="2.6" fill="#475569" opacity="0.4"/>`;
+    }
+  }
+  holesG.innerHTML = holesMarkup;
+
+  // Circuit loop polyline waypoints for animated dots:
+  // PSU+ (128,62) -> (210,62) -> (210,146) -> (410,146) -> (410,158) -> (410,142) -> (530,142) -> (530,86) -> PSU- (128,86)
+  const pathPts = [
+    [128, 62], [210, 62], [210, 146], [410, 146], [410, 142], [530, 142], [530, 86], [128, 86]
+  ];
+  const segLens = [];
+  let totalLen = 0;
+  for (let i = 0; i < pathPts.length - 1; i++) {
+    const dx = pathPts[i+1][0] - pathPts[i][0];
+    const dy = pathPts[i+1][1] - pathPts[i][1];
+    const l = Math.hypot(dx, dy);
+    segLens.push(l);
+    totalLen += l;
+  }
+
+  function pointAt(s) {
+    let d = ((s % totalLen) + totalLen) % totalLen;
+    for (let i = 0; i < segLens.length; i++) {
+      if (d <= segLens[i]) {
+        const t = d / segLens[i];
+        return [
+          pathPts[i][0] + t * (pathPts[i+1][0] - pathPts[i][0]),
+          pathPts[i][1] + t * (pathPts[i+1][1] - pathPts[i][1])
+        ];
+      }
+      d -= segLens[i];
+    }
+    return pathPts[0];
+  }
+
+  const dotsLayer = document.getElementById('current-dots-layer');
+  const NUM_DOTS = 18;
+  const dotEls = [];
+  for (let i = 0; i < NUM_DOTS; i++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', '4.2');
+    c.setAttribute('stroke', '#FFFFFF');
+    c.setAttribute('stroke-width', '1.2');
+    dotsLayer.appendChild(c);
+    dotEls.push(c);
+  }
+
+  let dotOffset = 0;
+  let lastTime = performance.now();
+  function animate(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    const speed = state.ifMa > 0.05 ? Math.min(260, 22 + state.ifMa * 5.2) : 0;
+    const dir = state.flowMode === 'conv' ? 1 : -1;
+    dotOffset = (dotOffset + dir * speed * dt + totalLen) % totalLen;
+
+    for (let i = 0; i < NUM_DOTS; i++) {
+      const s = dotOffset + (i / NUM_DOTS) * totalLen;
+      const [x, y] = pointAt(s);
+      dotEls[i].setAttribute('cx', x.toFixed(1));
+      dotEls[i].setAttribute('cy', y.toFixed(1));
+      dotEls[i].setAttribute('opacity', state.ifMa > 0.05 ? '0.95' : '0');
+      dotEls[i].setAttribute('fill', state.flowMode === 'conv' ? '#0EA5E9' : '#F59E0B');
+    }
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+
+  function updateUI() {
+    const ledInfo = LEDS[state.led];
+    const resInfo = RESISTORS[state.r];
+    const vf = ledInfo.vf;
+
+    let vPsu = state.vs;
+    let ifA = 0;
+    let isCC = false;
+    let vLed = state.vs;
+    let vR = 0;
+
+    if (state.vs > vf) {
+      const iRawA = (state.vs - vf) / state.r;
+      const ilimA = state.ilim / 1000;
+      if (iRawA > ilimA) {
+        isCC = true;
+        ifA = ilimA;
+        vPsu = vf + ifA * state.r;
+      } else {
+        ifA = iRawA;
+        vPsu = state.vs;
+      }
+      vLed = vf;
+      vR = ifA * state.r;
+    } else {
+      ifA = 0;
+      vPsu = state.vs;
+      vLed = state.vs;
+      vR = 0;
+    }
+
+    const ifMa = ifA * 1000;
+    state.ifMa = ifMa;
+    const pR_mW = ifA * ifA * state.r * 1000;
+    const pLed_mW = vLed * ifA * 1000;
+
+    // PSU Readouts
+    document.getElementById('psu-v-disp').textContent = `${vPsu.toFixed(2)} V`;
+    document.getElementById('psu-i-disp').textContent = `${ifMa.toFixed(2)} mA`;
+    document.getElementById('svg-vpsu').textContent = `${vPsu.toFixed(2)} V`;
+    document.getElementById('vs-label').textContent = `${state.vs.toFixed(1)} V`;
+    document.getElementById('ilim-label').textContent = `${state.ilim} mA`;
+
+    document.getElementById('pill-cv').className = 'mode-pill' + (!isCC ? ' active-cv' : '');
+    document.getElementById('pill-cc').className = 'mode-pill' + (isCC ? ' active-cc' : '');
+
+    // Resistor bands (mini + breadboard)
+    document.getElementById('band-title').textContent = `${resInfo.label} ±%5`;
+    document.getElementById('band-names').textContent = resInfo.names;
+    document.getElementById('svg-res-label').textContent = `R = ${resInfo.label}`;
+    resInfo.bands.forEach((col, idx) => {
+      document.getElementById(`mb${idx+1}`).setAttribute('fill', col);
+      document.getElementById(`bb-b${idx+1}`).setAttribute('fill', col);
+    });
+
+    // LED visual glow
+    document.getElementById('svg-led-label').textContent = `${ledInfo.name} LED (${vf.toFixed(1)}V)`;
+    const ledBody = document.getElementById('led-body');
+    const ledCore = document.getElementById('led-core');
+    const ledHalo = document.getElementById('led-halo');
+    ledBody.setAttribute('fill', ledInfo.color);
+    ledBody.setAttribute('stroke', ledInfo.stroke);
+    ledCore.setAttribute('fill', ledInfo.core);
+    document.getElementById('glow-stop-0').setAttribute('stop-color', ledInfo.color);
+    document.getElementById('glow-stop-1').setAttribute('stop-color', ledInfo.color);
+    document.getElementById('glow-stop-2').setAttribute('stop-color', ledInfo.color);
+
+    const brightness = ifMa <= 0.05 ? 0 : Math.min(1, Math.pow(ifMa / 20, 0.72));
+    ledHalo.setAttribute('opacity', (brightness * 0.95).toFixed(2));
+    ledHalo.setAttribute('r', (28 + brightness * 42).toFixed(1));
+    ledCore.setAttribute('opacity', (0.15 + brightness * 0.85).toFixed(2));
+    ledBody.setAttribute('opacity', (0.45 + brightness * 0.55).toFixed(2));
+
+    // Resistor heat halo
+    const heatOpacity = pR_mW > 250 ? Math.min(1, (pR_mW - 200) / 250) : 0;
+    document.getElementById('res-heat-halo').setAttribute('opacity', heatOpacity.toFixed(2));
+
+    // Readouts
+    document.getElementById('val-if').textContent = `${ifMa.toFixed(2)} mA`;
+    document.getElementById('val-vr').textContent = `${vR.toFixed(2)} V`;
+    document.getElementById('val-vled').textContent = `${vLed.toFixed(2)} V`;
+    document.getElementById('sub-vled').textContent = state.vs > vf
+      ? `İletimde (Eşik: ${vf.toFixed(1)} V)`
+      : `Kesimde (< ${vf.toFixed(1)} V)`;
+    document.getElementById('val-pr').textContent = `${pR_mW.toFixed(1)} mW`;
+    document.getElementById('pled-readout').textContent = `LED Gücü: ${pLed_mW.toFixed(1)} mW`;
+
+    document.getElementById('kvl-text').textContent =
+      `V_PSU (${vPsu.toFixed(2)} V) = V_R (${vR.toFixed(2)} V) + V_LED (${vLed.toFixed(2)} V)   |   I_F = ${ifMa.toFixed(2)} mA`;
+
+    // Box states & Power bar
+    const boxIf = document.getElementById('box-if');
+    const boxPr = document.getElementById('box-pr');
+    boxIf.className = 'metric-box' + (ifMa > 30 ? ' warn' : (ifMa >= 5 && ifMa <= 25 ? ' ok' : ''));
+    boxPr.className = 'metric-box' + (pR_mW > 250 ? ' warn' : '');
+
+    const pct = (pR_mW / 250) * 100;
+    document.getElementById('pwr-pct').textContent = `${pR_mW.toFixed(1)} / 250 mW (%${pct.toFixed(1)})`;
+    const pwrBar = document.getElementById('pwr-bar');
+    pwrBar.style.width = `${Math.min(100, pct)}%`;
+    pwrBar.style.backgroundColor = pR_mW > 250 ? '#DC2626' : (pR_mW > 180 ? '#D97706' : '#0EA5E9');
+
+    // Alerts
+    const alerts = [];
+    if (state.vs <= vf) {
+      alerts.push({ cls: 'alert-info', msg: `Kaynak gerilimi (${state.vs.toFixed(1)} V), LED eşik geriliminin (${vf.toFixed(1)} V) altında olduğu için akım akmıyor.` });
+    }
+    if (isCC) {
+      alerts.push({ cls: 'alert-amber', msg: `PSU Akım Sınırlama (CC) modunda! Gerilim ${state.vs.toFixed(1)} V yerine ${vPsu.toFixed(2)} V seviyesine düşürüldü.` });
+    }
+    if (ifMa > 30) {
+      alerts.push({ cls: 'alert-danger', msg: `TEHLİKE: LED akımı (${ifMa.toFixed(1)} mA) 30 mA sınırını aştı! Gerçek devrede LED yanabilir.` });
+    }
+    if (pR_mW > 250) {
+      alerts.push({ cls: 'alert-danger', msg: `AŞIRI ISINMA: Direnç gücü (${pR_mW.toFixed(1)} mW) 1/4 W (250 mW) sınırını aştı! Daha büyük değerli veya yüksek güçlü direnç kullanın.` });
+    }
+    if (alerts.length === 0 && ifMa > 0.05) {
+      alerts.push({ cls: 'alert-ok', msg: `Güvenli çalışma bölgesi: I_F = ${ifMa.toFixed(2)} mA (≤ 30 mA) ve P_R = ${pR_mW.toFixed(1)} mW (≤ 250 mW).` });
+    }
+    document.getElementById('alert-box').innerHTML = alerts.map(a => `<div class="alert ${a.cls}">${a.msg}</div>`).join('');
+  }
+
+  // Event Listeners
+  document.getElementById('vs-slider').addEventListener('input', (e) => {
+    state.vs = parseFloat(e.target.value);
+    updateUI();
+  });
+  document.getElementById('ilim-slider').addEventListener('input', (e) => {
+    state.ilim = parseInt(e.target.value, 10);
+    updateUI();
+  });
+  document.querySelectorAll('#resistor-chips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#resistor-chips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.r = parseInt(btn.dataset.r, 10);
+      updateUI();
+    });
+  });
+  document.querySelectorAll('#led-chips .led-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#led-chips .led-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.led = btn.dataset.led;
+      updateUI();
+    });
+  });
+
+  window.setFlowMode = (mode) => {
+    state.flowMode = mode;
+    document.getElementById('flow-conv').classList.toggle('active', mode === 'conv');
+    document.getElementById('flow-elec').classList.toggle('active', mode === 'elec');
+  };
+
+  window.applyPreset = (key) => {
+    if (key === 'ytu' || key === 'reset') {
+      state.vs = 5.0; state.ilim = 45; state.r = 330; state.led = 'red';
+    } else if (key === 'blue') {
+      state.vs = 5.0; state.ilim = 45; state.r = 220; state.led = 'blue';
+    } else if (key === 'overload') {
+      state.vs = 12.0; state.ilim = 80; state.r = 220; state.led = 'red';
+    }
+    document.getElementById('vs-slider').value = state.vs;
+    document.getElementById('ilim-slider').value = state.ilim;
+    document.querySelectorAll('#resistor-chips .chip').forEach(b => b.classList.toggle('active', parseInt(b.dataset.r, 10) === state.r));
+    document.querySelectorAll('#led-chips .led-chip').forEach(b => b.classList.toggle('active', b.dataset.led === state.led));
+    updateUI();
+  };
+
+  updateUI();
+})();
+</script>
+</body>
+</html>

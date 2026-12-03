@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doğrultucu ve L7805 5V Güç Kaynağı Simülatörü | Elektronik Simülasyonları</title>
+<style>
+  :root {
+    --cobalt: #1E3A5F;
+    --cobalt-dark: #142842;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --cyan: #0EA5E9;
+    --cyan-soft: #E0F2FE;
+    --slate: #334155;
+    --slate-light: #64748B;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --success: #16A34A;
+    --success-soft: #DCFCE7;
+    --danger: #DC2626;
+    --danger-soft: #FEE2E2;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--slate); line-height: 1.45; }
+  header {
+    background: linear-gradient(135deg, var(--cobalt) 0%, var(--cobalt-dark) 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--amber);
+    box-shadow: 0 2px 10px rgba(30,58,95,0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    background: var(--amber);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 12.5px; color: #CBD5E1; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.24); }
+  .btn-reset { background: var(--amber); border-color: var(--amber); }
+
+  main {
+    max-width: 1400px;
+    margin: 18px auto;
+    padding: 0 16px 24px;
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cobalt);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 11px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mode-stack { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .mode-btn {
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #F8FAFC;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--slate);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mode-btn.active { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+  .mode-sub { font-size: 11px; font-weight: 500; opacity: 0.85; }
+
+  .control-group { margin-bottom: 11px; }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .control-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--cobalt);
+    background: var(--cyan-soft);
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 12px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--cobalt); cursor: pointer; }
+
+  .chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .chip {
+    border: 1.5px solid var(--border);
+    background: #F8FAFC;
+    border-radius: 7px;
+    padding: 7px 4px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate);
+    cursor: pointer;
+  }
+  .chip.active { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+
+  /* L7805 Heat Card */
+  .heat-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 11px 12px;
+  }
+  .heat-bar-track {
+    height: 10px;
+    background: #E2E8F0;
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 7px 0;
+  }
+  .heat-bar-fill {
+    height: 100%;
+    width: 20%;
+    border-radius: 99px;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  /* Right Stage */
+  .sch-wrap {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .cycle-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .cycle-pill {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--cyan-soft);
+    color: #0369A1;
+  }
+  .cycle-pill.neg { background: var(--amber-soft); color: #92400E; }
+
+  .scope-box {
+    background: #0B1220;
+    border: 2px solid #1E293B;
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 12px;
+  }
+  canvas#rect-scope { width: 100%; height: 245px; display: block; }
+  .scope-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 7px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #CBD5E1;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 820px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+  .metric-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .metric-box.warn { background: var(--danger-soft); border-color: #FCA5A5; }
+  .metric-box.ok { background: var(--success-soft); border-color: #86EFAC; }
+  .metric-title { font-size: 10.5px; color: var(--slate-light); font-weight: 700; text-transform: uppercase; }
+  .metric-num { font-family: var(--mono); font-size: 18px; font-weight: 800; color: var(--cobalt); margin: 2px 0; }
+  .metric-sub { font-size: 10.5px; color: var(--slate-light); font-family: var(--mono); }
+
+  .alert-banner {
+    margin-top: 11px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .ab-ok { background: var(--success-soft); border-color: #86EFAC; color: #166534; }
+  .ab-warn { background: var(--danger-soft); border-color: #FCA5A5; color: #991B1B; }
+  .ab-info { background: var(--cyan-soft); border-color: #7DD3FC; color: #075985; }
+
+    .card, .panel, .metric-box, .btn { transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.2s ease; }
+    .card:hover, .panel:hover { box-shadow: 0 8px 22px rgba(15,23,42,0.07); }
+    svg path, svg rect, svg circle, svg line { transition: all 0.18s ease-out; }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    main, .grid, .layout { animation: fadeSlideIn 0.4s ease-out both; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="badge">Simülatör 5</span>
+    <div>
+      <h1>Doğrultucu Devreleri &amp; 5V Güç Kaynağı (L7805) Simülatörü</h1>
+      <p>Etkileşimli Laboratuvar — Yarım/Tam Dalga Köprü, Filtre Kondansatörü, Dalgalanma (Ripple) ve Regülatör Isınması</p>
+    </div>
+  </div>
+  <div class="presets">
+    <button class="btn" onclick="applyPreset('half')">Yarım Dalga (Standart)</button>
+    <button class="btn" onclick="applyPreset('bridge')">Köprü (100µF)</button>
+    <button class="btn" onclick="applyPreset('psu5v')">5V Güç Kaynağı (2200µF)</button>
+    <button class="btn" onclick="applyPreset('dropout')">Dalgalanma Çöküşü (10µF)</button>
+    <button class="btn btn-reset" onclick="applyPreset('reset')">Sıfırla</button>
+  </div>
+</header>
+
+<main>
+  <section class="stack">
+    <div class="card">
+      <div class="card-title"><span>Devre Topolojisi Seçimi</span></div>
+      <div class="mode-stack">
+        <button class="mode-btn" id="m-half" onclick="setMode('half')">
+          <span>1. Yarım Dalga Doğrultucu</span>
+          <span class="mode-sub">1 Diyot (50 Hz)</span>
+        </button>
+        <button class="mode-btn active" id="m-bridge" onclick="setMode('bridge')">
+          <span>2. Tam Dalga Köprü Doğrultucu</span>
+          <span class="mode-sub">4 Diyot (100 Hz)</span>
+        </button>
+        <button class="mode-btn" id="m-l7805" onclick="setMode('l7805')">
+          <span>3. 230V AC → L7805 5V Güç Kaynağı</span>
+          <span class="mode-sub">Trafo + Köprü + Regülatör</span>
+        </button>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header"><span>Trafo Sekonder AC (V<sub>RMS</sub>)</span><span class="control-val" id="vac-label">9 V AC</span></div>
+        <div class="chip-row" id="vac-chips">
+          <button class="chip" data-v="6">6 V</button>
+          <button class="chip active" data-v="9">9 V</button>
+          <button class="chip" data-v="12">12 V</button>
+          <button class="chip" data-v="15">15 V</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Filtre Kondansatörü ve Yük (R<sub>L</sub>)</span></div>
+      <div class="control-group">
+        <div class="control-header"><span>Filtre Kondansatörü (C)</span><span class="control-val" id="c-label">100 µF</span></div>
+        <div class="chip-row" id="c-chips">
+          <button class="chip" data-c="0">Yok (0µF)</button>
+          <button class="chip" data-c="10e-6">10 µF</button>
+          <button class="chip active" data-c="100e-6">100 µF</button>
+          <button class="chip" data-c="2200e-6">2200 µF</button>
+        </div>
+      </div>
+
+      <div class="control-group" style="margin-top:12px">
+        <div class="control-header">
+          <span>Yük Direnci (R<sub>L</sub>)</span>
+          <span class="control-val" id="rl-label">220 Ω</span>
+        </div>
+        <input type="range" id="rl-slider" min="20" max="1000" step="5" value="220">
+      </div>
+    </div>
+
+    <!-- L7805 Efficiency & Heat Indicator -->
+    <div class="card" id="l7805-card">
+      <div class="card-title">
+        <span>L7805 Verim &amp; Termal Analiz</span>
+        <span style="font-family:var(--mono); font-size:11.5px; color:var(--amber)" id="heat-status-tag">L7805 Pasif</span>
+      </div>
+      <div class="heat-box" id="heat-panel">
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700;">
+          <span>Isıl Güç Kaybı (P<sub>kayıp</sub>):</span>
+          <span style="font-family:var(--mono)" id="val-pdiss">—</span>
+        </div>
+        <div class="heat-bar-track"><div class="heat-bar-fill" id="heat-bar"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--slate-light); font-family:var(--mono)">
+          <span id="val-eff">Verim η: —</span>
+          <span id="val-temp">Tahmini T_j: —</span>
+        </div>
+        <div style="font-size:11.5px; margin-top:7px; color:var(--slate)" id="heat-note">
+          230V AC → L7805 modunu seçerek regülatör kayıp gücünü ve soğutucu ihtiyacını inceleyin.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Panel -->
+  <section class="card">
+    <div class="sch-wrap">
+      <div class="cycle-bar">
+        <div class="cycle-pill" id="cycle-pill">POZİTİF YARI SAYKIL (+): D1 ve D2 İletimde</div>
+        <div style="display:flex; gap:6px; align-items:center">
+          <button class="chip" style="padding:4px 10px" id="anim-btn" onclick="toggleAnim()">Duraklat</button>
+          <button class="chip" style="padding:4px 10px" onclick="stepHalfCycle()">Yarı Saykıl Değiştir</button>
+        </div>
+      </div>
+
+      <svg id="rect-svg" viewBox="0 0 820 220" width="100%">
+        <!-- Transformer -->
+        <g transform="translate(16, 40)">
+          <rect x="0" y="18" width="96" height="104" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/>
+          <text x="48" y="12" font-size="10.5" font-weight="800" fill="#1E3A5F" text-anchor="middle" id="tr-top-lbl">TRAFO</text>
+          <!-- Primary -->
+          <path d="M 18 34 C 28 34 28 48 18 48 C 28 48 28 62 18 62 C 28 62 28 76 18 76 C 28 76 28 90 18 90 C 28 90 28 104 18 104" fill="none" stroke="#1E3A5F" stroke-width="2.4"/>
+          <text x="14" y="116" font-size="9.5" font-weight="700" fill="#64748B" id="pri-lbl">AC Giriş</text>
+          <!-- Core lines -->
+          <line x1="44" y1="30" x2="44" y2="108" stroke="#64748B" stroke-width="2.5"/>
+          <line x1="52" y1="30" x2="52" y2="108" stroke="#64748B" stroke-width="2.5"/>
+          <!-- Secondary -->
+          <path d="M 78 34 C 68 34 68 48 78 48 C 68 48 68 62 78 62 C 68 62 68 76 78 76 C 68 76 68 90 78 90 C 68 90 68 104 78 104" fill="none" stroke="#0EA5E9" stroke-width="2.6"/>
+          <text x="74" y="116" font-size="10" font-weight="800" fill="#0284C7" text-anchor="middle" id="sec-lbl">9V AC</text>
+          <!-- Polarity indicators -->
+          <text x="90" y="38" font-size="13" font-weight="800" fill="#DC2626" id="pol-top">+</text>
+          <text x="90" y="106" font-size="13" font-weight="800" fill="#2563EB" id="pol-bot">−</text>
+        </g>
+
+        <!-- Secondary Wires into Rectifier -->
+        <line x1="94" y1="74" x2="180" y2="74" stroke="#1E3A5F" stroke-width="2.4"/>
+        <line x1="94" y1="144" x2="180" y2="144" stroke="#1E3A5F" stroke-width="2.4"/>
+
+        <!-- HALF WAVE GROUP -->
+        <g id="grp-half" style="display:none">
+          <line x1="180" y1="74" x2="235" y2="74" stroke="#1E3A5F" stroke-width="2.4"/>
+          <g id="hw-d1">
+            <polygon points="235,59 235,89 263,74" fill="#0EA5E9" stroke="#1E3A5F" stroke-width="2"/>
+            <line x1="263" y1="59" x2="263" y2="89" stroke="#1E3A5F" stroke-width="3"/>
+            <text x="249" y="50" font-size="11" font-weight="800" fill="#1E3A5F" text-anchor="middle">D1</text>
+          </g>
+          <line x1="263" y1="74" x2="430" y2="74" stroke="#1E3A5F" stroke-width="2.4"/>
+          <line x1="180" y1="144" x2="430" y2="144" stroke="#1E3A5F" stroke-width="2.4"/>
+        </g>
+
+        <!-- BRIDGE GROUP -->
+        <g id="grp-bridge">
+          <!-- Bridge diamond nodes: Left(215,110), Top(290,45), Right(365,110), Bottom(290,175) -->
+          <!-- AC Top (180,74) -> Left/Top? Standard diamond: AC1 -> Top(290,45) or Left(215,110). Let's connect AC_top(94,74)->Left(215,110)? Even cleaner: AC_top -> Top node? Wait: standard bridge:
+               Left node (215,110) = AC+, Right node (365,110) = AC-? No, Left=DC-, Right=DC+, Top=AC1, Bottom=AC2!
+               Let's wire: Top(290,45) = AC1, Bottom(290,175) = AC2, Right(365,110) = DC+, Left(215,110) = DC-!
+               Wait:
+               D1: Top(AC1) -> Right(DC+)
+               D2: Left(DC-) -> Bottom(AC2)
+               D3: Bottom(AC2) -> Right(DC+)
+               D4: Left(DC-) -> Top(AC1)
+               Check + half cycle (AC1+, AC2-): current flows AC1 -> D1 -> DC+ -> Load -> DC- -> D2 -> AC2!
+               Check - half cycle (AC2+, AC1-): current flows AC2 -> D3 -> DC+ -> Load -> DC- -> D4 -> AC1!
+               100% textbook accurate! -->
+          <path d="M 180 74 L 180 45 L 290 45" fill="none" stroke="#1E3A5F" stroke-width="2.3"/>
+          <path d="M 180 144 L 180 175 L 290 175" fill="none" stroke="#1E3A5F" stroke-width="2.3"/>
+          <circle cx="290" cy="45" r="4" fill="#1E3A5F"/>
+          <circle cx="290" cy="175" r="4" fill="#1E3A5F"/>
+          <circle cx="215" cy="110" r="4" fill="#1E3A5F"/>
+          <circle cx="365" cy="110" r="4" fill="#1E3A5F"/>
+
+          <!-- D1 (Top->Right) -->
+          <line x1="290" y1="45" x2="365" y2="110" stroke="#94A3B8" stroke-width="2.5" id="w-d1"/>
+          <g id="d1-sym" transform="translate(327.5,77.5) rotate(40.9)">
+            <polygon points="-10,-9 -10,9 10,0" fill="#0EA5E9" stroke="#1E3A5F" stroke-width="1.6"/>
+            <line x1="10" y1="-9" x2="10" y2="9" stroke="#1E3A5F" stroke-width="2.5"/>
+          </g>
+          <text x="348" y="64" font-size="11" font-weight="800" fill="#1E3A5F">D1</text>
+
+          <!-- D2 (Left->Bottom) -->
+          <line x1="215" y1="110" x2="290" y2="175" stroke="#94A3B8" stroke-width="2.5" id="w-d2"/>
+          <g id="d2-sym" transform="translate(252.5,142.5) rotate(40.9)">
+            <polygon points="-10,-9 -10,9 10,0" fill="#0EA5E9" stroke="#1E3A5F" stroke-width="1.6"/>
+            <line x1="10" y1="-9" x2="10" y2="9" stroke="#1E3A5F" stroke-width="2.5"/>
+          </g>
+          <text x="225" y="160" font-size="11" font-weight="800" fill="#1E3A5F">D2</text>
+
+          <!-- D3 (Bottom->Right) -->
+          <line x1="290" y1="175" x2="365" y2="110" stroke="#94A3B8" stroke-width="2.5" id="w-d3"/>
+          <g id="d3-sym" transform="translate(327.5,142.5) rotate(-40.9)">
+            <polygon points="-10,-9 -10,9 10,0" fill="#CBD5E1" stroke="#1E3A5F" stroke-width="1.6"/>
+            <line x1="10" y1="-9" x2="10" y2="9" stroke="#1E3A5F" stroke-width="2.5"/>
+          </g>
+          <text x="348" y="160" font-size="11" font-weight="800" fill="#1E3A5F">D3</text>
+
+          <!-- D4 (Left->Top) -->
+          <line x1="215" y1="110" x2="290" y2="45" stroke="#94A3B8" stroke-width="2.5" id="w-d4"/>
+          <g id="d4-sym" transform="translate(252.5,77.5) rotate(-40.9)">
+            <polygon points="-10,-9 -10,9 10,0" fill="#CBD5E1" stroke="#1E3A5F" stroke-width="1.6"/>
+            <line x1="10" y1="-9" x2="10" y2="9" stroke="#1E3A5F" stroke-width="2.5"/>
+          </g>
+          <text x="225" y="64" font-size="11" font-weight="800" fill="#1E3A5F">D4</text>
+
+          <!-- DC+ from Right(365,110) -> (415,110) -> (415,74) -> (430,74) -->
+          <path d="M 365 110 L 405 110 L 405 74 L 430 74" fill="none" stroke="#DC2626" stroke-width="2.4"/>
+          <!-- DC- from Left(215,110) -> (215,196) -> (430,196) -> (430,144) -->
+          <path d="M 215 110 L 195 110 L 195 196 L 430 196 L 430 144" fill="none" stroke="#2563EB" stroke-width="2.4"/>
+        </g>
+
+        <!-- Filter Capacitor + Optional L7805 + Load RL -->
+        <line x1="430" y1="74" x2="730" y2="74" stroke="#1E3A5F" stroke-width="2.4"/>
+        <line x1="430" y1="144" x2="730" y2="144" stroke="#1E3A5F" stroke-width="2.4"/>
+
+        <!-- Filter Cap at x=475 -->
+        <g id="cap-grp">
+          <line x1="475" y1="74" x2="475" y2="101" stroke="#1E3A5F" stroke-width="2.4"/>
+          <line x1="458" y1="101" x2="492" y2="101" stroke="#0EA5E9" stroke-width="3.5"/>
+          <line x1="458" y1="113" x2="492" y2="113" stroke="#0EA5E9" stroke-width="3.5"/>
+          <line x1="475" y1="113" x2="475" y2="144" stroke="#1E3A5F" stroke-width="2.4"/>
+          <text x="475" y="164" font-size="11" font-weight="800" fill="#0284C7" text-anchor="middle" id="sch-cap-lbl">100 µF</text>
+        </g>
+
+        <!-- L7805 Regulator Block at x=545..645 -->
+        <g id="l7805-grp" style="display:none">
+          <rect x="545" y="54" width="96" height="54" rx="7" fill="#1E3A5F" stroke="#0F172A" stroke-width="2"/>
+          <rect id="reg-heat-glow" x="545" y="54" width="96" height="54" rx="7" fill="#DC2626" opacity="0"/>
+          <text x="593" y="75" font-size="12" font-weight="800" fill="#FFFFFF" text-anchor="middle">L7805CV</text>
+          <text x="593" y="93" font-size="10.5" font-weight="700" fill="#38BDF8" text-anchor="middle" font-family="monospace">5.00 V REG</text>
+          <line x1="593" y1="108" x2="593" y2="144" stroke="#1E3A5F" stroke-width="2.4"/>
+          <text x="605" y="130" font-size="10" font-weight="700" fill="#64748B">GND</text>
+        </g>
+
+        <!-- Load RL at x=730 -->
+        <rect x="714" y="84" width="32" height="50" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="2.2"/>
+        <line x1="730" y1="74" x2="730" y2="84" stroke="#1E3A5F" stroke-width="2.4"/>
+        <line x1="730" y1="134" x2="730" y2="144" stroke="#1E3A5F" stroke-width="2.4"/>
+        <text x="756" y="106" font-size="11.5" font-weight="800" fill="#1E3A5F">R_L</text>
+        <text x="756" y="122" font-size="11" font-weight="700" fill="#DC2626" font-family="monospace" id="sch-rl-lbl">220 Ω</text>
+
+        <!-- Animated Current Dots Layer -->
+        <g id="rect-dots"></g>
+      </svg>
+    </div>
+
+    <!-- Live Multi-Trace Oscilloscope -->
+    <div class="scope-box">
+      <canvas id="rect-scope" width="880" height="245"></canvas>
+      <div class="scope-legend">
+        <div>
+          <span style="color:#38BDF8">┈ V_AC (Sekonder)</span> &nbsp;&nbsp;
+          <span style="color:#F59E0B">━━ V_doğrultulmuş (Kondansatör)</span> &nbsp;&nbsp;
+          <span style="color:#22C55E; display:none" id="leg-reg">━━ L7805 Çıkışı (5V)</span>
+        </div>
+        <div style="color:#94A3B8" id="leg-freq">f_şebeke = 50 Hz | f_ripple = 100 Hz</div>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-title">Tepe Gerilim (V<sub>tepe</sub>)</div>
+        <div class="metric-num" id="val-vpeak">11.33 V</div>
+        <div class="metric-sub" id="sub-vpeak">√2·V_RMS − 1.4V</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-title">Ortalama V<sub>DC</sub></div>
+        <div class="metric-num" id="val-vdc">8.62 V</div>
+        <div class="metric-sub" id="sub-vdc">Yük üzerindeki DC</div>
+      </div>
+      <div class="metric-box" id="box-ripple">
+        <div class="metric-title">Dalgalanma (ΔV<sub>pp</sub>)</div>
+        <div class="metric-num" id="val-ripple">3.85 V</div>
+        <div class="metric-sub" id="sub-ripple">%44.6 dalgalanma</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-title">Yük Akımı (I<sub>L</sub>)</div>
+        <div class="metric-num" id="val-iload">39.2 mA</div>
+        <div class="metric-sub">V_DC / R_L</div>
+      </div>
+      <div class="metric-box" id="box-out5v">
+        <div class="metric-title" id="lbl-out-title">Tepe-Orta Durum</div>
+        <div class="metric-num" id="val-out-extra">100 Hz</div>
+        <div class="metric-sub" id="sub-out-extra">Tam dalga darbe</div>
+      </div>
+    </div>
+
+    <div class="alert-banner ab-info" id="rect-alert">
+      Tam dalga köprüde pozitif yarı saykılda D1-D2, negatif yarı saykılda D3-D4 iletime geçer.
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const state = {
+    mode: 'bridge', // 'half' | 'bridge' | 'l7805'
+    vrms: 9,
+    c: 100e-6,
+    rl: 220,
+    animating: true,
+    phase: 0, // 0..2*PI
+    simData: null
+  };
+
+  // Compute steady-state 2-cycle waveform numerically (50 Hz => T = 20 ms, 2 cycles = 40 ms)
+  function solveCircuit() {
+    const f = 50;
+    const T = 1 / f; // 0.02s
+    const vPeakSec = Math.SQRT2 * state.vrms;
+    const vDrop = state.mode === 'half' ? 0.7 : 1.4;
+    const isHalf = state.mode === 'half';
+    const isReg = state.mode === 'l7805';
+
+    const stepsPerCycle = 360;
+    const totalCycles = 6; // settle periodic steady state
+    const dt = T / stepsPerCycle;
+
+    let vc = 0;
+    const outAC = [];
+    const outRect = [];
+    const outReg = [];
+
+    for (let k = 0; k < totalCycles * stepsPerCycle; k++) {
+      const t = k * dt;
+      const vSec = vPeakSec * Math.sin(2 * Math.PI * f * t);
+      let vSourceRect = 0;
+      if (isHalf) {
+        vSourceRect = Math.max(0, vSec - vDrop);
+      } else {
+        vSourceRect = Math.max(0, Math.abs(vSec) - vDrop);
+      }
+
+      if (state.c === 0) {
+        vc = vSourceRect;
+      } else {
+        if (vSourceRect >= vc) {
+          vc = vSourceRect; // Diode(s) forward biased, charging cap
+        } else {
+          // Diodes reverse biased -> cap discharges into load
+          if (isReg) {
+            // L7805 draws constant I_load = V_out / RL (+ ~5mA quiescent)
+            const vOutTmp = vc >= 7.0 ? 5.0 : Math.max(0, vc - 2.0);
+            const iDraw = vOutTmp / state.rl + 0.005;
+            vc = Math.max(0, vc - (iDraw * dt) / state.c);
+          } else {
+            vc = vc * Math.exp(-dt / (state.rl * state.c));
+          }
+        }
+      }
+
+      const vReg = isReg ? (vc >= 7.0 ? 5.0 : Math.max(0, vc - 2.0)) : vc;
+
+      // Record last 2 cycles
+      if (k >= (totalCycles - 2) * stepsPerCycle) {
+        outAC.push(vSec);
+        outRect.push(vc);
+        outReg.push(vReg);
+      }
+    }
+
+    const vMaxRect = Math.max(...outRect);
+    const vMinRect = Math.min(...outRect);
+    const vAvgRect = outRect.reduce((a, b) => a + b, 0) / outRect.length;
+    const vMaxReg = Math.max(...outReg);
+    const vMinReg = Math.min(...outReg);
+    const vAvgReg = outReg.reduce((a, b) => a + b, 0) / outReg.length;
+
+    const rippleRect = vMaxRect - vMinRect;
+    const rippleOut = isReg ? (vMaxReg - vMinReg) : rippleRect;
+    const vdcOut = isReg ? vAvgReg : vAvgRect;
+
+    state.simData = {
+      vPeakSec, vDrop, outAC, outRect, outReg,
+      vMaxRect, vMinRect, vAvgRect, rippleRect,
+      vMaxReg, vMinReg, vAvgReg, rippleOut, vdcOut
+    };
+  }
+
+  function updateUI() {
+    solveCircuit();
+    const d = state.simData;
+    const isHalf = state.mode === 'half';
+    const isReg = state.mode === 'l7805';
+
+    document.getElementById('vac-label').textContent = `${state.vrms} V AC`;
+    document.getElementById('sec-lbl').textContent = `${state.vrms}V AC`;
+    document.getElementById('tr-top-lbl').textContent = isReg ? '230V→' + state.vrms + 'V' : 'TRAFO';
+    document.getElementById('pri-lbl').textContent = isReg ? '230V 50Hz' : 'AC Giriş';
+    document.getElementById('c-label').textContent = state.c === 0 ? 'Yok (0 µF)' : (state.c >= 1e-3 ? `${(state.c*1e6).toFixed(0)} µF` : `${(state.c*1e6).toFixed(0)} µF`);
+    document.getElementById('sch-cap-lbl').textContent = state.c === 0 ? 'YOK' : `${(state.c*1e6).toFixed(0)} µF`;
+    document.getElementById('cap-grp').style.opacity = state.c === 0 ? '0.25' : '1';
+    document.getElementById('rl-label').textContent = `${state.rl} Ω`;
+    document.getElementById('sch-rl-lbl').textContent = `${state.rl} Ω`;
+
+    document.getElementById('grp-half').style.display = isHalf ? '' : 'none';
+    document.getElementById('grp-bridge').style.display = isHalf ? 'none' : '';
+    document.getElementById('l7805-grp').style.display = isReg ? '' : 'none';
+    document.getElementById('leg-reg').style.display = isReg ? '' : 'none';
+    document.getElementById('leg-freq').textContent = isHalf
+      ? 'f_şebeke = 50 Hz | f_ripple = 50 Hz'
+      : 'f_şebeke = 50 Hz | f_ripple = 100 Hz';
+
+    // Metrics
+    const iLoadmA = (d.vdcOut / state.rl) * 1000;
+    document.getElementById('val-vpeak').textContent = `${Math.max(0, d.vPeakSec - d.vDrop).toFixed(2)} V`;
+    document.getElementById('sub-vpeak').textContent = isHalf ? '√2·V_RMS − 0.7V' : '√2·V_RMS − 1.4V';
+    document.getElementById('val-vdc').textContent = `${d.vdcOut.toFixed(2)} V`;
+    document.getElementById('sub-vdc').textContent = isReg ? 'Regüle Çıkış' : 'Doğrultulmuş DC';
+    document.getElementById('val-ripple').textContent = `${d.rippleOut.toFixed(2)} V`;
+    const ripPct = d.vdcOut > 0.05 ? (d.rippleOut / d.vdcOut) * 100 : 0;
+    document.getElementById('sub-ripple').textContent = `%${ripPct.toFixed(1)} dalgalanma`;
+    document.getElementById('val-iload').textContent = `${iLoadmA.toFixed(1)} mA`;
+
+    const boxRipple = document.getElementById('box-ripple');
+    const boxOut = document.getElementById('box-out5v');
+    const alertEl = document.getElementById('rect-alert');
+
+    if (isReg) {
+      document.getElementById('lbl-out-title').textContent = 'En Düşük Giriş (V_min)';
+      document.getElementById('val-out-extra').textContent = `${d.vMinRect.toFixed(2)} V`;
+      document.getElementById('sub-out-extra').textContent = d.vMinRect >= 7.0 ? '≥ 7.0V (Regüle OK)' : '< 7.0V (Dropout!)';
+
+      const iL_A = d.vAvgReg / state.rl;
+      const pLoad = d.vAvgReg * iL_A;
+      const pDiss = Math.max(0, (d.vAvgRect - d.vAvgReg) * iL_A);
+      const eff = (pLoad + pDiss) > 0 ? (pLoad / (pLoad + pDiss)) * 100 : 0;
+      const tjEst = 25 + pDiss * 50; // TO-220 R_thetaJA ~ 50 C/W without heatsink
+
+      document.getElementById('val-pdiss').textContent = `${pDiss.toFixed(2)} W`;
+      document.getElementById('val-eff').textContent = `Verim η: %${eff.toFixed(1)}`;
+      document.getElementById('val-temp').textContent = `T_j ≈ ${tjEst.toFixed(0)} °C`;
+      const heatBar = document.getElementById('heat-bar');
+      heatBar.style.width = `${Math.min(100, (pDiss / 3.0) * 100).toFixed(0)}%`;
+      heatBar.style.backgroundColor = tjEst > 95 ? '#DC2626' : (tjEst > 60 ? '#D97706' : '#16A34A');
+      document.getElementById('reg-heat-glow').setAttribute('opacity', tjEst > 75 ? Math.min(0.65, (tjEst - 75) / 80).toFixed(2) : '0');
+
+      if (tjEst > 95) {
+        document.getElementById('heat-status-tag').textContent = 'SOĞUTUCU GEREKLİ!';
+        document.getElementById('heat-status-tag').style.color = '#DC2626';
+        document.getElementById('heat-note').textContent = `P_kayıp = (V_giriş − 5V)·I_L = ${pDiss.toFixed(2)} W. Soğutucusuz TO-220 aşırı ısınır!`;
+      } else {
+        document.getElementById('heat-status-tag').textContent = 'Termal Güvenli';
+        document.getElementById('heat-status-tag').style.color = '#16A34A';
+        document.getElementById('heat-note').textContent = `Doğrusal regülatörde gerilim farkı ısı olarak atılır. Verim: %${eff.toFixed(1)}.`;
+      }
+
+      if (d.vMinRect < 7.0) {
+        boxOut.className = 'metric-box warn';
+        boxRipple.className = 'metric-box warn';
+        alertEl.className = 'alert-banner ab-warn';
+        alertEl.textContent = `L7805 DROPOUT ÇÖKÜŞÜ! Filtre kondansatörü yetersiz olduğu için giriş gerilimi ${d.vMinRect.toFixed(2)} V'a (7.0 V eşiğinin altına) düşüyor ve 5 V çıkışta dalgalanma görülüyor. 2200 µF deneyin!`;
+      } else {
+        boxOut.className = 'metric-box ok';
+        boxRipple.className = 'metric-box ok';
+        alertEl.className = 'alert-banner ab-ok';
+        alertEl.textContent = `L7805 KARARLI: Giriş en az ${d.vMinRect.toFixed(2)} V (≥ 7.0 V) kaldığı için çıkış 5.00 V sabit tutuluyor!`;
+      }
+    } else {
+      document.getElementById('lbl-out-title').textContent = 'Dalga Frekansı';
+      document.getElementById('val-out-extra').textContent = isHalf ? '50 Hz' : '100 Hz';
+      document.getElementById('sub-out-extra').textContent = isHalf ? 'Yarım dalga' : 'Tam dalga';
+      document.getElementById('val-pdiss').textContent = '—';
+      document.getElementById('val-eff').textContent = 'Verim η: —';
+      document.getElementById('val-temp').textContent = 'T_j: —';
+      document.getElementById('heat-bar').style.width = '0%';
+      document.getElementById('heat-status-tag').textContent = 'L7805 Pasif';
+      document.getElementById('heat-status-tag').style.color = 'var(--slate-light)';
+      document.getElementById('heat-note').textContent = '230V AC → L7805 modunu seçerek regülatör kayıp gücünü ve soğutucu ihtiyacını inceleyin.';
+      boxOut.className = 'metric-box';
+      boxRipple.className = ripPct > 15 ? 'metric-box warn' : 'metric-box';
+      alertEl.className = 'alert-banner ab-info';
+      alertEl.textContent = isHalf
+        ? 'Yarım dalga doğrultmada negatif yarı saykıllar kesilir (f_ripple = 50 Hz) ve filtreleme daha zordur.'
+        : 'Tam dalga köprüde pozitif yarı saykılda D1-D2, negatif yarı saykılda D3-D4 iletime geçerek yük akımını aynı yönde tutar.';
+    }
+  }
+
+  // Animated dots along active diode path
+  const dotsG = document.getElementById('rect-dots');
+  const NUM_DOTS = 10;
+  const dotEls = [];
+  for (let i = 0; i < NUM_DOTS; i++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', '4');
+    c.setAttribute('stroke', '#FFFFFF');
+    c.setAttribute('stroke-width', '1.1');
+    dotsG.appendChild(c);
+    dotEls.push(c);
+  }
+
+  function lerpPts(pts, t) {
+    let lens = [], total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const l = Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1]);
+      lens.push(l); total += l;
+    }
+    let d = ((t % 1) + 1) % 1 * total;
+    for (let i = 0; i < lens.length; i++) {
+      if (d <= lens[i]) {
+        const f = d / lens[i];
+        return [pts[i][0] + f*(pts[i+1][0]-pts[i][0]), pts[i][1] + f*(pts[i+1][1]-pts[i][1])];
+      }
+      d -= lens[i];
+    }
+    return pts[0];
+  }
+
+  const pathHalfPos = [[94,74],[250,74],[430,74],[730,74],[730,144],[180,144],[94,144]];
+  const pathBridgePos = [[94,74],[180,74],[180,45],[290,45],[365,110],[405,110],[405,74],[730,74],[730,144],[430,144],[430,196],[195,196],[195,110],[215,110],[290,175],[180,175],[180,144],[94,144]];
+  const pathBridgeNeg = [[94,144],[180,144],[180,175],[290,175],[365,110],[405,110],[405,74],[730,74],[730,144],[430,144],[430,196],[195,196],[195,110],[215,110],[290,45],[180,45],[180,74],[94,74]];
+
+  const canvas = document.getElementById('rect-scope');
+  const ctx = canvas.getContext('2d');
+  let dotOff = 0;
+  let lastT = performance.now();
+
+  function renderFrame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    if (state.animating) {
+      // Slow-motion ~0.45 cycles/sec so students can visually track D1-D2 vs D3-D4!
+      state.phase = (state.phase + dt * 0.45 * Math.PI * 2) % (Math.PI * 2);
+      dotOff = (dotOff + dt * 0.35) % 1;
+    }
+
+    const posHalf = Math.sin(state.phase) >= 0;
+    const isHalf = state.mode === 'half';
+
+    // Update polarity markers & diode highlights
+    document.getElementById('pol-top').textContent = posHalf ? '+' : '−';
+    document.getElementById('pol-top').setAttribute('fill', posHalf ? '#DC2626' : '#2563EB');
+    document.getElementById('pol-bot').textContent = posHalf ? '−' : '+';
+    document.getElementById('pol-bot').setAttribute('fill', posHalf ? '#2563EB' : '#DC2626');
+
+    const pill = document.getElementById('cycle-pill');
+    if (isHalf) {
+      pill.textContent = posHalf ? 'POZİTİF YARI SAYKIL (+): D1 İletimde' : 'NEGATİF YARI SAYKIL (−): D1 Kesimde (Akım Yok)';
+      pill.className = 'cycle-pill' + (posHalf ? '' : ' neg');
+      document.querySelector('#hw-d1 polygon').setAttribute('fill', posHalf ? '#0EA5E9' : '#CBD5E1');
+    } else {
+      pill.textContent = posHalf ? 'POZİTİF YARI SAYKIL (+): D1 ve D2 İletimde' : 'NEGATİF YARI SAYKIL (−): D3 ve D4 İletimde';
+      pill.className = 'cycle-pill' + (posHalf ? '' : ' neg');
+
+      const setDiode = (wId, symId, active, col) => {
+        document.getElementById(wId).setAttribute('stroke', active ? col : '#CBD5E1');
+        document.getElementById(wId).setAttribute('stroke-width', active ? '3.4' : '2');
+        document.querySelector(`#${symId} polygon`).setAttribute('fill', active ? col : '#E2E8F0');
+      };
+      setDiode('w-d1', 'd1-sym', posHalf, '#0EA5E9');
+      setDiode('w-d2', 'd2-sym', posHalf, '#0EA5E9');
+      setDiode('w-d3', 'd3-sym', !posHalf, '#D97706');
+      setDiode('w-d4', 'd4-sym', !posHalf, '#D97706');
+    }
+
+    // Position dots
+    const activePts = isHalf ? pathHalfPos : (posHalf ? pathBridgePos : pathBridgeNeg);
+    const showDots = !(isHalf && !posHalf);
+    dotEls.forEach((el, i) => {
+      const [x, y] = lerpPts(activePts, dotOff + i / NUM_DOTS);
+      el.setAttribute('cx', x.toFixed(1));
+      el.setAttribute('cy', y.toFixed(1));
+      el.setAttribute('fill', posHalf ? '#0EA5E9' : '#D97706');
+      el.setAttribute('opacity', showDots ? '0.95' : '0');
+    });
+
+    drawWaveform();
+    requestAnimationFrame(renderFrame);
+  }
+
+  function drawWaveform() {
+    const d = state.simData;
+    const W = canvas.width, H = canvas.height;
+    const padL = 42, padR = 14, padT = 14, padB = 18;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const midY = padT + plotH * 0.52;
+    const vMaxScale = Math.max(15, d.vPeakSec * 1.15);
+    const pxPerV = (plotH * 0.46) / vMaxScale;
+
+    ctx.fillStyle = '#080E1A';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = '#16243A';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 8; i++) {
+      const gx = padL + (i / 8) * plotW;
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+    }
+    for (let j = 0; j <= 4; j++) {
+      const gy = padT + (j / 4) * plotH;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+    }
+    ctx.strokeStyle = '#334155';
+    ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + plotW, midY); ctx.stroke();
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('0V', 14, midY + 4);
+
+    // L7805 7.0V Dropout threshold line
+    if (state.mode === 'l7805') {
+      const y7 = midY - 7.0 * pxPerV;
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, y7); ctx.lineTo(padL + plotW, y7); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#FCA5A5';
+      ctx.fillText('7.0V Eşik', padL + 6, y7 - 4);
+    }
+
+    const N = d.outAC.length;
+    const plotTrace = (arr, color, width, dashed) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      if (dashed) ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let i = 0; i < N; i++) {
+        const x = padL + (i / (N - 1)) * plotW;
+        const y = midY - arr[i] * pxPerV;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    plotTrace(d.outAC, 'rgba(56, 189, 248, 0.55)', 1.6, true);
+    plotTrace(d.outRect, '#F59E0B', 2.5, false);
+    if (state.mode === 'l7805') {
+      plotTrace(d.outReg, '#22C55E', 2.8, false);
+    }
+
+    // Current cycle phase cursor (over first cycle 0..2*PI mapped across left half)
+    const curX = padL + (state.phase / (4 * Math.PI)) * plotW;
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + plotH); ctx.stroke();
+  }
+
+  window.setMode = (m) => {
+    state.mode = m;
+    document.getElementById('m-half').classList.toggle('active', m === 'half');
+    document.getElementById('m-bridge').classList.toggle('active', m === 'bridge');
+    document.getElementById('m-l7805').classList.toggle('active', m === 'l7805');
+    updateUI();
+  };
+
+  window.toggleAnim = () => {
+    state.animating = !state.animating;
+    document.getElementById('anim-btn').textContent = state.animating ? 'Duraklat' : 'Devam Et';
+  };
+
+  window.stepHalfCycle = () => {
+    state.animating = false;
+    document.getElementById('anim-btn').textContent = 'Devam Et';
+    state.phase = Math.sin(state.phase) >= 0 ? 1.5 * Math.PI : 0.5 * Math.PI;
+  };
+
+  window.applyPreset = (key) => {
+    if (key === 'half') { state.mode = 'half'; state.vrms = 9; state.c = 0; state.rl = 220; }
+    else if (key === 'bridge' || key === 'reset') { state.mode = 'bridge'; state.vrms = 9; state.c = 100e-6; state.rl = 220; }
+    else if (key === 'psu5v') { state.mode = 'l7805'; state.vrms = 9; state.c = 2200e-6; state.rl = 100; }
+    else if (key === 'dropout') { state.mode = 'l7805'; state.vrms = 9; state.c = 10e-6; state.rl = 45; }
+
+    document.getElementById('rl-slider').value = state.rl;
+    document.querySelectorAll('#vac-chips .chip').forEach(b => b.classList.toggle('active', parseInt(b.dataset.v, 10) === state.vrms));
+    document.querySelectorAll('#c-chips .chip').forEach(b => b.classList.toggle('active', Math.abs(parseFloat(b.dataset.c) - state.c) < 1e-12));
+    setMode(state.mode);
+  };
+
+  document.getElementById('rl-slider').addEventListener('input', (e) => {
+    state.rl = parseInt(e.target.value, 10);
+    updateUI();
+  });
+  document.querySelectorAll('#vac-chips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#vac-chips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.vrms = parseInt(btn.dataset.v, 10);
+      updateUI();
+    });
+  });
+  document.querySelectorAll('#c-chips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#c-chips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.c = parseFloat(btn.dataset.c);
+      updateUI();
+    });
+  });
+
+  updateUI();
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>

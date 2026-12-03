@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC Şarj ve Deşarj Zaman Sabiti (τ) Simülatörü | Elektronik Simülasyonları</title>
+<style>
+  :root {
+    --cobalt: #1E3A5F;
+    --cobalt-dark: #142842;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --cyan: #0EA5E9;
+    --cyan-soft: #E0F2FE;
+    --slate: #334155;
+    --slate-light: #64748B;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --success: #16A34A;
+    --danger: #DC2626;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--slate); line-height: 1.45; }
+  header {
+    background: linear-gradient(135deg, var(--cobalt) 0%, var(--cobalt-dark) 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--amber);
+    box-shadow: 0 2px 10px rgba(30,58,95,0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    background: var(--amber);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 12.5px; color: #CBD5E1; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.24); }
+  .btn-reset { background: var(--amber); border-color: var(--amber); }
+
+  main {
+    max-width: 1380px;
+    margin: 18px auto;
+    padding: 0 16px 24px;
+    display: grid;
+    grid-template-columns: 365px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cobalt);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 11px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sw-ab {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .sw-btn {
+    padding: 11px 8px;
+    border-radius: 9px;
+    border: 2px solid var(--border);
+    background: #F8FAFC;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--slate);
+    transition: all 0.15s ease;
+  }
+  .sw-btn.active-a { background: #E0F2FE; border-color: var(--cyan); color: #0369A1; }
+  .sw-btn.active-b { background: #FEF3C7; border-color: var(--amber); color: #92400E; }
+
+  .play-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .act-btn {
+    padding: 8px 6px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--cobalt);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .act-btn.sec { background: #F1F5F9; color: var(--cobalt); }
+  .act-btn.paused { background: var(--success); border-color: var(--success); }
+
+  .control-group { margin-bottom: 11px; }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .control-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--cobalt);
+    background: var(--cyan-soft);
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 12px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--cobalt); cursor: pointer; }
+
+  .chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .chip {
+    border: 1.5px solid var(--border);
+    background: #F8FAFC;
+    border-radius: 7px;
+    padding: 7px 4px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate);
+    cursor: pointer;
+  }
+  .chip.active { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+
+  .tau-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tau-item-lbl { font-size: 10.5px; color: var(--slate-light); font-weight: 700; text-transform: uppercase; }
+  .tau-item-val { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--cobalt); }
+
+  /* Right Stage */
+  .top-grid {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 14px;
+  }
+  @media (max-width: 780px) { .top-grid { grid-template-columns: 1fr; } }
+  .sch-box {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .cap-meter-box {
+    background: #0F172A;
+    border: 2px solid #1E293B;
+    border-radius: 10px;
+    padding: 12px;
+    color: #E2E8F0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cap-tank {
+    width: 76px;
+    height: 120px;
+    border: 3px solid #94A3B8;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    background: #1E293B;
+    margin: 6px 0;
+  }
+  .cap-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 0%;
+    background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+    transition: height 0.05s linear;
+  }
+
+  .scope-box {
+    background: #0B1220;
+    border: 2px solid #1E293B;
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 14px;
+  }
+  canvas#rc-scope { width: 100%; height: 270px; display: block; }
+  .scope-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #CBD5E1;
+    margin-top: 8px;
+    padding: 0 4px;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 760px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+  .metric-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .metric-title { font-size: 10.5px; color: var(--slate-light); font-weight: 700; text-transform: uppercase; }
+  .metric-num { font-family: var(--mono); font-size: 18px; font-weight: 800; color: var(--cobalt); margin: 2px 0; }
+  .metric-sub { font-size: 11px; color: var(--slate-light); font-family: var(--mono); }
+
+  .formula-strip {
+    margin-top: 12px;
+    background: #F8FAFC;
+    border-left: 4px solid var(--cobalt);
+    padding: 9px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .fmono { font-family: var(--mono); font-weight: 700; color: var(--cobalt); }
+
+    .card, .panel, .metric-box, .btn { transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.2s ease; }
+    .card:hover, .panel:hover { box-shadow: 0 8px 22px rgba(15,23,42,0.07); }
+    svg path, svg rect, svg circle, svg line { transition: all 0.18s ease-out; }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    main, .grid, .layout { animation: fadeSlideIn 0.4s ease-out both; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="badge">Simülatör 4</span>
+    <div>
+      <h1>RC Şarj &amp; Deşarj Geçici Rejim Simülatörü</h1>
+      <p>Etkileşimli Laboratuvar — Zaman Sabiti τ = R·C, 1τ (%63.2 / %36.8) ve 5τ Tam Dolum Analizi</p>
+    </div>
+  </div>
+  <div class="presets">
+    <button class="btn" onclick="applyPreset('fast')">Hızlı (10kΩ, 10µF)</button>
+    <button class="btn" onclick="applyPreset('med')">Orta (10kΩ, 100µF)</button>
+    <button class="btn" onclick="applyPreset('slow')">Yavaş (47kΩ, 100µF)</button>
+    <button class="btn btn-reset" onclick="resetSim()">Sıfırla</button>
+  </div>
+</header>
+
+<main>
+  <section class="stack">
+    <div class="card">
+      <div class="card-title"><span>Anahtar Konumu (A / B) ve Kontrol</span></div>
+      <div class="sw-ab">
+        <button class="sw-btn active-a" id="btn-sw-a" onclick="setSwitch('A')">KONUM A: ŞARJ<br><span style="font-size:11px; font-weight:600">V_S üzerinden dolum</span></button>
+        <button class="sw-btn" id="btn-sw-b" onclick="setSwitch('B')">KONUM B: DEŞARJ<br><span style="font-size:11px; font-weight:600">R üzerinden boşalma</span></button>
+      </div>
+
+      <div class="play-row">
+        <button class="act-btn" id="btn-play" onclick="togglePlay()">Duraklat</button>
+        <button class="act-btn sec" onclick="resetSim()">Boşalt (0V)</button>
+        <button class="act-btn sec" onclick="fullCharge()">Tam Şarj</button>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Simülasyon Hızı</span>
+          <span class="control-val" id="spd-label">1.0×</span>
+        </div>
+        <div class="chip-row" id="spd-chips">
+          <button class="chip" data-spd="0.25">0.25×</button>
+          <button class="chip" data-spd="0.5">0.5×</button>
+          <button class="chip active" data-spd="1">1×</button>
+          <button class="chip" data-spd="2">2×</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Kaynak Gerilimi (V<sub>S</sub>)</span>
+          <span class="control-val" id="vs-label">5.0 V</span>
+        </div>
+        <input type="range" id="vs-slider" min="1" max="12" step="0.5" value="5">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>RC Eleman Değerleri</span></div>
+      <div class="control-group">
+        <div class="control-header"><span>Direnç (R)</span><span class="control-val" id="r-label">10 kΩ</span></div>
+        <div class="chip-row" id="r-chips">
+          <button class="chip active" data-r="10000">10 kΩ</button>
+          <button class="chip" data-r="22000">22 kΩ</button>
+          <button class="chip" data-r="47000">47 kΩ</button>
+          <button class="chip" data-r="100000">100 kΩ</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header"><span>Kondansatör (C)</span><span class="control-val" id="c-label">100 µF</span></div>
+        <div class="chip-row" id="c-chips">
+          <button class="chip" data-c="10e-6">10 µF</button>
+          <button class="chip" data-c="47e-6">47 µF</button>
+          <button class="chip active" data-c="100e-6">100 µF</button>
+          <button class="chip" data-c="470e-6">470 µF</button>
+        </div>
+      </div>
+
+      <div class="tau-card">
+        <div>
+          <div class="tau-item-lbl">Zaman Sabiti (τ = R·C)</div>
+          <div class="tau-item-val" id="val-tau">1.00 s</div>
+        </div>
+        <div>
+          <div class="tau-item-lbl">Tam Süre (5τ)</div>
+          <div class="tau-item-val" id="val-5tau">5.00 s</div>
+        </div>
+        <div>
+          <div class="tau-item-lbl">1τ Şarj (%63.2)</div>
+          <div class="tau-item-val" style="font-size:14px; color:#0284C7" id="val-1tau-c">3.16 V</div>
+        </div>
+        <div>
+          <div class="tau-item-lbl">1τ Deşarj (%36.8)</div>
+          <div class="tau-item-val" style="font-size:14px; color:#D97706" id="val-1tau-d">1.84 V</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Panel -->
+  <section class="card">
+    <div class="card-title">
+      <span>Canlı Devre Şeması, Kondansatör Plaka Doluluğu ve Osiloskop İzleri</span>
+      <span style="font-family:var(--mono); font-size:12px" id="status-pill">KONUM A — ŞARJ EDİLİYOR</span>
+    </div>
+
+    <div class="top-grid">
+      <div class="sch-box">
+        <svg id="rc-svg" viewBox="0 0 560 220" width="100%">
+          <!-- Vs Source on Left (Terminal A) -->
+          <circle cx="66" cy="135" r="24" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2.5"/>
+          <text x="66" y="131" font-size="11" font-weight="800" fill="#1E3A5F" text-anchor="middle">V_S</text>
+          <text x="66" y="147" font-size="11" font-weight="800" fill="#0EA5E9" text-anchor="middle" font-family="monospace" id="sch-vs">5.0 V</text>
+          <text x="66" y="104" font-size="13" font-weight="800" fill="#DC2626" text-anchor="middle">+</text>
+          <!-- Wire from Vs+ to Terminal A -->
+          <path d="M 66 111 L 66 56 L 140 56" fill="none" stroke="#1E3A5F" stroke-width="2.6"/>
+          <!-- Terminal A dot -->
+          <circle cx="140" cy="56" r="5" fill="#0EA5E9" stroke="#1E3A5F" stroke-width="1.5"/>
+          <text x="140" y="42" font-size="12" font-weight="800" fill="#0284C7" text-anchor="middle">A (Şarj)</text>
+
+          <!-- Terminal B (Discharge to GND) -->
+          <path d="M 140 120 L 140 190" fill="none" stroke="#1E3A5F" stroke-width="2.6"/>
+          <circle cx="140" cy="120" r="5" fill="#D97706" stroke="#1E3A5F" stroke-width="1.5"/>
+          <text x="152" y="124" font-size="12" font-weight="800" fill="#D97706" text-anchor="start">B (Deşarj)</text>
+
+          <!-- Common Bottom GND Rail -->
+          <path d="M 66 159 L 66 190 L 450 190 L 450 132" fill="none" stroke="#1E3A5F" stroke-width="2.6"/>
+          <line x1="255" y1="190" x2="285" y2="190" stroke="#1E3A5F" stroke-width="2.5"/>
+          <line x1="261" y1="196" x2="279" y2="196" stroke="#1E3A5F" stroke-width="2"/>
+
+          <!-- Switch Common Pole (x=200, y=56) + Animated Blade -->
+          <circle cx="200" cy="56" r="5" fill="#1E3A5F"/>
+          <line id="sw-blade" x1="200" y1="56" x2="140" y2="56" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- Wire from Switch Common -> Resistor R -> Capacitor Top -->
+          <line x1="200" y1="56" x2="265" y2="56" stroke="#1E3A5F" stroke-width="2.6"/>
+          <rect x="265" y="41" width="84" height="30" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+          <text x="307" y="61" font-size="12" font-weight="800" fill="#92400E" text-anchor="middle" font-family="monospace" id="sch-r">10 kΩ</text>
+          <line x1="349" y1="56" x2="450" y2="56" stroke="#1E3A5F" stroke-width="2.6"/>
+          <line x1="450" y1="56" x2="450" y2="106" stroke="#1E3A5F" stroke-width="2.6"/>
+
+          <!-- Capacitor Plates with Electric Field / Charge Visualization -->
+          <rect id="cap-dielectric" x="415" y="109" width="70" height="20" rx="3" fill="#0EA5E9" opacity="0"/>
+          <line x1="412" y1="106" x2="488" y2="106" stroke="#1E3A5F" stroke-width="5" stroke-linecap="round"/>
+          <line x1="412" y1="132" x2="488" y2="132" stroke="#1E3A5F" stroke-width="5" stroke-linecap="round"/>
+          <text x="450" y="96" font-size="11.5" font-weight="800" fill="#0284C7" text-anchor="middle" id="cap-plus-signs"></text>
+          <text x="450" y="151" font-size="11.5" font-weight="800" fill="#334155" text-anchor="middle" id="cap-minus-signs"></text>
+          <text x="502" y="123" font-size="12" font-weight="800" fill="#1E3A5F" font-family="monospace" id="sch-c">100 µF</text>
+
+          <!-- Current Direction Label -->
+          <text x="310" y="25" font-size="11.5" font-weight="800" fill="#0EA5E9" text-anchor="middle" id="dir-label">Akım Yönü: V_S → R → C (Şarj)</text>
+
+          <!-- Moving Current Arrows Layer -->
+          <g id="rc-arrows"></g>
+        </svg>
+      </div>
+
+      <div class="cap-meter-box">
+        <div style="font-size:11px; font-weight:700; color:#94A3B8; text-transform:uppercase">Plaka Doluluk Oranı</div>
+        <div class="cap-tank">
+          <div class="cap-fill" id="cap-fill-bar"></div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--mono); font-size:20px; font-weight:800; color:#38BDF8" id="cap-pct-txt">%0.0</div>
+          <div style="font-family:var(--mono); font-size:12px; color:#FBBF24" id="cap-v-txt">v_C = 0.00 V</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Oscilloscope Trace -->
+    <div class="scope-box">
+      <canvas id="rc-scope" width="880" height="270"></canvas>
+      <div class="scope-legend">
+        <div>
+          <span style="color:#38BDF8">━━ v<sub>C</sub>(t) Kondansatör Gerilimi</span> &nbsp;&nbsp;
+          <span style="color:#F59E0B">━━ i<sub>C</sub>(t) Devre Akımı</span>
+        </div>
+        <div>
+          <span style="color:#22C55E">┆ 1τ (%63.2 / %36.8)</span> &nbsp;&nbsp;
+          <span style="color:#A855F7">┆ 5τ (%99.3 / %0.7)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-title">Kondansatör Gerilimi v<sub>C</sub>(t)</div>
+        <div class="metric-num" id="val-vc">0.00 V</div>
+        <div class="metric-sub" id="sub-vc">Hedef: 5.00 V</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-title">Devre Akımı i<sub>C</sub>(t)</div>
+        <div class="metric-num" id="val-ic">0.500 mA</div>
+        <div class="metric-sub" id="sub-ic">Tepe I_maks = 0.500 mA</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-title">Geçen Süre (Anahtardan)</div>
+        <div class="metric-num" id="val-t">0.00 s</div>
+        <div class="metric-sub" id="sub-tau-mult">0.00 τ</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-title">Depolanan Enerji (E<sub>C</sub>)</div>
+        <div class="metric-num" id="val-energy">0.00 mJ</div>
+        <div class="metric-sub">½ · C · v<sub>C</sub>²</div>
+      </div>
+    </div>
+
+    <div class="formula-strip">
+      <div><span style="font-weight:700; color:var(--cobalt)">Şarj:</span> <span class="fmono">v_C(t) = V_S (1 − e^(−t/τ))</span> &nbsp;|&nbsp; <span style="font-weight:700; color:var(--amber)">Deşarj:</span> <span class="fmono">v_C(t) = V_0 · e^(−t/τ)</span></div>
+      <div class="fmono">i_C(t) = C · dv_C/dt</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const state = {
+    sw: 'A', // 'A' (Charge) or 'B' (Discharge)
+    vs: 5.0,
+    r: 10000,
+    c: 100e-6,
+    vc: 0,
+    ic: 0,
+    simTime: 0,
+    timeSinceSwitch: 0,
+    switchEventTime: 0,
+    playing: true,
+    speed: 1.0,
+    history: [] // { t, vc, ic }
+  };
+
+  function tau() { return state.r * state.c; }
+  function imax() { return state.vs / state.r; }
+  function fmtTime(s) {
+    if (s >= 1) return `${s.toFixed(2)} s`;
+    return `${(s * 1000).toFixed(0)} ms`;
+  }
+  function fmtR(r) { return `${(r/1000).toFixed(0)} kΩ`; }
+  function fmtC(c) { return `${(c*1e6).toFixed(0)} µF`; }
+
+  // Animated current arrows along active loop
+  const arrowsG = document.getElementById('rc-arrows');
+  const NUM_ARR = 10;
+  const arrEls = [];
+  for (let i = 0; i < NUM_ARR; i++) {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    p.setAttribute('points', '-5,-4 6,0 -5,4');
+    p.setAttribute('stroke', '#FFFFFF');
+    p.setAttribute('stroke-width', '0.8');
+    arrowsG.appendChild(p);
+    arrEls.push(p);
+  }
+
+  function pointAndAngle(pts, t) {
+    let lens = [], total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const l = Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1]);
+      lens.push(l); total += l;
+    }
+    let d = ((t % 1) + 1) % 1 * total;
+    for (let i = 0; i < lens.length; i++) {
+      if (d <= lens[i]) {
+        const f = d / lens[i];
+        const x = pts[i][0] + f*(pts[i+1][0]-pts[i][0]);
+        const y = pts[i][1] + f*(pts[i+1][1]-pts[i][1]);
+        const ang = Math.atan2(pts[i+1][1]-pts[i][1], pts[i+1][0]-pts[i][0]) * 180 / Math.PI;
+        return [x, y, ang];
+      }
+      d -= lens[i];
+    }
+    return [pts[0][0], pts[0][1], 0];
+  }
+
+  // Loop A (Charge): Vs+(66,111) -> (66,56) -> (450,56) -> (450,106) ... bottom (450,132) -> (450,190) -> (66,190) -> (66,159)
+  const loopA = [[66, 111], [66, 56], [450, 56], [450, 106]];
+  const loopB = [[450, 106], [450, 56], [200, 56], [140, 120], [140, 190], [450, 190], [450, 132]];
+
+  const canvas = document.getElementById('rc-scope');
+  const ctx = canvas.getContext('2d');
+  let arrowPhase = 0;
+  let lastFrame = performance.now();
+
+  function stepAndRender(now) {
+    const dtReal = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+
+    const T = tau();
+    if (state.playing) {
+      const dtSim = dtReal * state.speed;
+      state.simTime += dtSim;
+      state.timeSinceSwitch += dtSim;
+      const decay = Math.exp(-dtSim / T);
+      if (state.sw === 'A') {
+        state.vc = state.vs + (state.vc - state.vs) * decay;
+        state.ic = (state.vs - state.vc) / state.r;
+      } else {
+        state.vc = state.vc * decay;
+        state.ic = -state.vc / state.r;
+      }
+
+      state.history.push({ t: state.simTime, vc: state.vc, ic: state.ic });
+      const windowSpan = Math.max(6 * T, 0.5);
+      while (state.history.length > 2 && state.history[0].t < state.simTime - windowSpan * 1.15) {
+        state.history.shift();
+      }
+    }
+
+    // Update current arrows
+    const curRatio = Math.min(1, Math.abs(state.ic) / Math.max(1e-9, imax()));
+    if (state.playing && curRatio > 0.005) {
+      arrowPhase = (arrowPhase + dtReal * (0.25 + curRatio * 1.1)) % 1;
+    }
+    const pts = state.sw === 'A' ? loopA : loopB;
+    const arrColor = state.sw === 'A' ? '#0EA5E9' : '#D97706';
+    arrEls.forEach((el, idx) => {
+      const [x, y, ang] = pointAndAngle(pts, arrowPhase + idx / NUM_ARR);
+      el.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+      el.setAttribute('fill', arrColor);
+      el.setAttribute('opacity', curRatio > 0.006 ? Math.max(0.25, Math.min(1, curRatio * 1.6)).toFixed(2) : '0');
+    });
+
+    // Update visual capacitor fill & plates
+    const pct = Math.max(0, Math.min(100, (state.vc / state.vs) * 100));
+    document.getElementById('cap-fill-bar').style.height = `${pct.toFixed(1)}%`;
+    document.getElementById('cap-pct-txt').textContent = `%${pct.toFixed(1)}`;
+    document.getElementById('cap-v-txt').textContent = `v_C = ${state.vc.toFixed(2)} V`;
+    document.getElementById('cap-dielectric').setAttribute('opacity', (pct / 100 * 0.75).toFixed(2));
+    const nSigns = Math.round(pct / 16);
+    document.getElementById('cap-plus-signs').textContent = '+ '.repeat(nSigns).trim();
+    document.getElementById('cap-minus-signs').textContent = '− '.repeat(nSigns).trim();
+
+    // Readouts
+    document.getElementById('val-vc').textContent = `${state.vc.toFixed(2)} V`;
+    document.getElementById('sub-vc').textContent = state.sw === 'A' ? `Hedef: ${state.vs.toFixed(1)} V` : 'Hedef: 0.00 V';
+    document.getElementById('val-ic').textContent = `${(state.ic * 1000).toFixed(3)} mA`;
+    document.getElementById('sub-ic').textContent = `Tepe: ±${(imax() * 1000).toFixed(3)} mA`;
+    document.getElementById('val-t').textContent = fmtTime(state.timeSinceSwitch);
+    document.getElementById('sub-tau-mult').textContent = `${(state.timeSinceSwitch / T).toFixed(2)} τ`;
+    const energy_mJ = 0.5 * state.c * state.vc * state.vc * 1000;
+    document.getElementById('val-energy').textContent = `${energy_mJ.toFixed(2)} mJ`;
+
+    drawScope();
+    requestAnimationFrame(stepAndRender);
+  }
+
+  function drawScope() {
+    const W = canvas.width, H = canvas.height;
+    const T = tau();
+    const span = 6 * T; // 6 tau across full width
+    const padL = 44, padR = 14, padT = 16, padB = 22;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const midY = padT + plotH * 0.55; // Leave room below for negative discharge current
+
+    ctx.fillStyle = '#080E1A';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = '#16243A';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 6; i++) {
+      const gx = padL + (i / 6) * plotW;
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+    }
+    for (let j = 0; j <= 4; j++) {
+      const gy = padT + (j / 4) * plotH;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+    }
+
+    // Zero baseline
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + plotW, midY); ctx.stroke();
+
+    // Vs top reference
+    const vScale = (midY - padT - 10) / state.vs; // 0..Vs goes from midY up to padT+10
+    const yVs = midY - state.vs * vScale;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, yVs); ctx.lineTo(padL + plotW, yVs); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#38BDF8';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(`${state.vs.toFixed(1)}V`, 4, yVs + 4);
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillText('0V', 14, midY + 4);
+
+    // 63.2% and 36.8% horizontal levels
+    const y63 = midY - (0.632 * state.vs) * vScale;
+    const y36 = midY - (0.368 * state.vs) * vScale;
+    ctx.strokeStyle = 'rgba(34, 197, 94, 0.25)';
+    ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, y63); ctx.lineTo(padL + plotW, y63); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, y36); ctx.lineTo(padL + plotW, y36); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const tRight = Math.max(span, state.simTime);
+    const tLeft = tRight - span;
+    const tToX = (t) => padL + ((t - tLeft) / span) * plotW;
+
+    // 1*tau and 5*tau vertical markers relative to last switch event
+    const t1 = state.switchEventTime + T;
+    const t5 = state.switchEventTime + 5 * T;
+    if (t1 >= tLeft && t1 <= tRight) {
+      const x1 = tToX(t1);
+      ctx.strokeStyle = '#22C55E';
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(x1, padT); ctx.lineTo(x1, padT + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillText('1τ', x1 + 4, padT + 14);
+    }
+    if (t5 >= tLeft && t5 <= tRight) {
+      const x5 = tToX(t5);
+      ctx.strokeStyle = '#A855F7';
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(x5, padT); ctx.lineTo(x5, padT + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#C084FC';
+      ctx.fillText('5τ', x5 + 4, padT + 14);
+    }
+
+    // Current scale: +Imax goes halfway up, -Imax goes to bottom
+    const iScale = (padT + plotH - midY - 8) / imax();
+
+    // Draw iC(t) (Amber)
+    if (state.history.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      let started = false;
+      for (const pt of state.history) {
+        if (pt.t < tLeft) continue;
+        const x = tToX(pt.t);
+        const y = midY - pt.ic * iScale;
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw vC(t) (Cyan)
+      ctx.save();
+      ctx.strokeStyle = '#0EA5E9';
+      ctx.lineWidth = 2.8;
+      ctx.shadowColor = '#0EA5E9';
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      started = false;
+      for (const pt of state.history) {
+        if (pt.t < tLeft) continue;
+        const x = tToX(pt.t);
+        const y = midY - pt.vc * vScale;
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.fillStyle = '#64748B';
+    ctx.font = '11px monospace';
+    ctx.fillText(`Pencere: 6τ = ${fmtTime(span)}`, padL + 8, H - 6);
+  }
+
+  function refreshStaticUI() {
+    const T = tau();
+    document.getElementById('vs-label').textContent = `${state.vs.toFixed(1)} V`;
+    document.getElementById('r-label').textContent = fmtR(state.r);
+    document.getElementById('c-label').textContent = fmtC(state.c);
+    document.getElementById('sch-vs').textContent = `${state.vs.toFixed(1)} V`;
+    document.getElementById('sch-r').textContent = fmtR(state.r);
+    document.getElementById('sch-c').textContent = fmtC(state.c);
+    document.getElementById('val-tau').textContent = fmtTime(T);
+    document.getElementById('val-5tau').textContent = fmtTime(5 * T);
+    document.getElementById('val-1tau-c').textContent = `${(0.632 * state.vs).toFixed(2)} V`;
+    document.getElementById('val-1tau-d').textContent = `${(0.368 * state.vs).toFixed(2)} V`;
+  }
+
+  window.setSwitch = (pos) => {
+    state.sw = pos;
+    state.switchEventTime = state.simTime;
+    state.timeSinceSwitch = 0;
+    document.getElementById('btn-sw-a').className = 'sw-btn' + (pos === 'A' ? ' active-a' : '');
+    document.getElementById('btn-sw-b').className = 'sw-btn' + (pos === 'B' ? ' active-b' : '');
+
+    const blade = document.getElementById('sw-blade');
+    if (pos === 'A') {
+      blade.setAttribute('x2', '140');
+      blade.setAttribute('y2', '56');
+      blade.setAttribute('stroke', '#0EA5E9');
+      document.getElementById('status-pill').textContent = 'KONUM A — ŞARJ EDİLİYOR';
+      document.getElementById('dir-label').textContent = 'Akım Yönü: V_S → R → C (Şarj)';
+      document.getElementById('dir-label').setAttribute('fill', '#0EA5E9');
+    } else {
+      blade.setAttribute('x2', '140');
+      blade.setAttribute('y2', '120');
+      blade.setAttribute('stroke', '#D97706');
+      document.getElementById('status-pill').textContent = 'KONUM B — DEŞARJ OLUYOR';
+      document.getElementById('dir-label').textContent = 'Akım Yönü: C → R → B → GND (Deşarj)';
+      document.getElementById('dir-label').setAttribute('fill', '#D97706');
+    }
+  };
+
+  window.togglePlay = () => {
+    state.playing = !state.playing;
+    const btn = document.getElementById('btn-play');
+    btn.textContent = state.playing ? 'Duraklat' : 'Devam Et';
+    btn.classList.toggle('paused', !state.playing);
+  };
+
+  window.resetSim = () => {
+    state.vc = 0;
+    state.ic = state.sw === 'A' ? state.vs / state.r : 0;
+    state.simTime = 0;
+    state.timeSinceSwitch = 0;
+    state.switchEventTime = 0;
+    state.history = [{ t: 0, vc: 0, ic: state.ic }];
+  };
+
+  window.fullCharge = () => {
+    state.vc = state.vs;
+    state.ic = state.sw === 'B' ? -state.vs / state.r : 0;
+    state.timeSinceSwitch = 0;
+    state.switchEventTime = state.simTime;
+    state.history.push({ t: state.simTime, vc: state.vc, ic: state.ic });
+  };
+
+  window.applyPreset = (key) => {
+    if (key === 'fast') { state.r = 10000; state.c = 10e-6; }
+    else if (key === 'med') { state.r = 10000; state.c = 100e-6; }
+    else if (key === 'slow') { state.r = 47000; state.c = 100e-6; }
+    document.querySelectorAll('#r-chips .chip').forEach(b => b.classList.toggle('active', parseInt(b.dataset.r, 10) === state.r));
+    document.querySelectorAll('#c-chips .chip').forEach(b => b.classList.toggle('active', Math.abs(parseFloat(b.dataset.c) - state.c) < 1e-12));
+    setSwitch('A');
+    resetSim();
+    refreshStaticUI();
+  };
+
+  document.getElementById('vs-slider').addEventListener('input', (e) => {
+    state.vs = parseFloat(e.target.value);
+    refreshStaticUI();
+  });
+  document.querySelectorAll('#r-chips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#r-chips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.r = parseInt(btn.dataset.r, 10);
+      refreshStaticUI();
+    });
+  });
+  document.querySelectorAll('#c-chips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#c-chips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.c = parseFloat(btn.dataset.c);
+      refreshStaticUI();
+    });
+  });
+  document.querySelectorAll('#spd-chips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#spd-chips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.speed = parseFloat(btn.dataset.spd);
+      document.getElementById('spd-label').textContent = `${state.speed}×`;
+    });
+  });
+
+  refreshStaticUI();
+  resetSim();
+  requestAnimationFrame(stepAndRender);
+})();
+</script>
+</body>
+</html>
