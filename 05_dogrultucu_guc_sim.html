@@ -247,7 +247,7 @@
 
     .card, .panel, .metric-box, .btn { transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.2s ease; }
     .card:hover, .panel:hover { box-shadow: 0 8px 22px rgba(15,23,42,0.07); }
-    svg path, svg rect, svg circle, svg line { transition: all 0.18s ease-out; }
+    /* particle-safe: no transition on animated svg circles */
     @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     main, .grid, .layout { animation: fadeSlideIn 0.4s ease-out both; }
   </style>
@@ -746,9 +746,9 @@
     return pts[0];
   }
 
-  const pathHalfPos = [[94,74],[250,74],[430,74],[730,74],[730,144],[180,144],[94,144]];
-  const pathBridgePos = [[94,74],[180,74],[180,45],[290,45],[365,110],[405,110],[405,74],[730,74],[730,144],[430,144],[430,196],[195,196],[195,110],[215,110],[290,175],[180,175],[180,144],[94,144]];
-  const pathBridgeNeg = [[94,144],[180,144],[180,175],[290,175],[365,110],[405,110],[405,74],[730,74],[730,144],[430,144],[430,196],[195,196],[195,110],[215,110],[290,45],[180,45],[180,74],[94,74]];
+  const pathHalfPos = [[94,74],[250,74],[430,74],[730,74],[730,144],[180,144],[94,144],[94,74]];
+  const pathBridgePos = [[94,74],[180,74],[180,45],[290,45],[365,110],[405,110],[405,74],[730,74],[730,144],[430,144],[430,196],[195,196],[195,110],[215,110],[290,175],[180,175],[180,144],[94,144],[94,74]];
+  const pathBridgeNeg = [[94,144],[180,144],[180,175],[290,175],[365,110],[405,110],[405,74],[730,74],[730,144],[430,144],[430,196],[195,196],[195,110],[215,110],[290,45],[180,45],[180,74],[94,74],[94,144]];
 
   const canvas = document.getElementById('rect-scope');
   const ctx = canvas.getContext('2d');

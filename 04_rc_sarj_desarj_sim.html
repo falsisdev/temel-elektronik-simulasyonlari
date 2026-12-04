@@ -276,7 +276,7 @@
 
     .card, .panel, .metric-box, .btn { transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.2s ease; }
     .card:hover, .panel:hover { box-shadow: 0 8px 22px rgba(15,23,42,0.07); }
-    svg path, svg rect, svg circle, svg line { transition: all 0.18s ease-out; }
+    /* particle-safe: no transition on animated svg circles */
     @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     main, .grid, .layout { animation: fadeSlideIn 0.4s ease-out both; }
   </style>
