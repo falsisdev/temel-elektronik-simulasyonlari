@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensör Kontrollü Analog Sistemler Stüdyosu | Elektronik Simülasyonları</title>
+<style>
+  :root {
+    --cobalt: #1E3A5F;
+    --cobalt-dark: #142842;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --cyan: #0EA5E9;
+    --cyan-soft: #E0F2FE;
+    --slate: #334155;
+    --slate-light: #64748B;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --success: #16A34A;
+    --success-soft: #DCFCE7;
+    --danger: #DC2626;
+    --danger-soft: #FEE2E2;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--slate); line-height: 1.45; }
+  header {
+    background: linear-gradient(135deg, var(--cobalt) 0%, var(--cobalt-dark) 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--amber);
+    box-shadow: 0 2px 10px rgba(30,58,95,0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    background: var(--amber);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 12.5px; color: #CBD5E1; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.24); }
+  .btn-reset { background: var(--amber); border-color: var(--amber); }
+
+  main {
+    max-width: 1400px;
+    margin: 18px auto;
+    padding: 0 16px 24px;
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s ease;
+  }
+  .card:hover { box-shadow: 0 8px 22px rgba(15,23,42,0.07); }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cobalt);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 11px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sys-stack { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+  .sys-btn {
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #F8FAFC;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .sys-btn small { display: block; font-size: 11px; font-weight: 500; opacity: 0.85; margin-top: 2px; }
+  .sys-btn.active { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+
+  .control-group { margin-bottom: 12px; }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .control-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--cobalt);
+    background: var(--cyan-soft);
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 12px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--cobalt); cursor: pointer; }
+
+  /* 4-Stage Signal Chain Cards */
+  .chain-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 900px) { .chain-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stage-card {
+    background: #F8FAFC;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    position: relative;
+  }
+  .stage-card.active { background: var(--success-soft); border-color: #86EFAC; }
+  .stage-num { font-size: 10.5px; font-weight: 800; color: var(--amber); text-transform: uppercase; }
+  .stage-name { font-size: 12.5px; font-weight: 800; color: var(--cobalt); margin: 2px 0 4px; }
+  .stage-val { font-family: var(--mono); font-size: 14px; font-weight: 800; color: var(--slate); }
+  .stage-sub { font-size: 11px; color: var(--slate-light); margin-top: 2px; }
+
+  .sch-wrap {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+
+  .alert-banner {
+    margin-top: 11px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .ab-ok { background: var(--success-soft); border-color: #86EFAC; color: #166534; }
+  .ab-info { background: var(--cyan-soft); border-color: #7DD3FC; color: #075985; }
+
+  .formula-box {
+    background: #F8FAFC;
+    border-left: 3px solid var(--amber);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .formula-box code { font-family: var(--mono); font-weight: 700; color: var(--cobalt); }
+
+  @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  main { animation: fadeSlideIn 0.4s ease-out both; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="badge">Simülatör 12</span>
+    <div>
+      <h1>Sensör Kontrollü Analog Sistemler Stüdyosu</h1>
+      <p>Mikrodenetleyicisiz 4 katlı analog zincir: Sensör Bölücü → LM741 Karşılaştırıcı → BJT Sürücü → Yük</p>
+    </div>
+  </div>
+  <div class="presets">
+    <button class="btn" onclick="setSystem('night')">Gece Lambası</button>
+    <button class="btn" onclick="setSystem('fan')">Sıcaklık Fanı</button>
+    <button class="btn" onclick="setSystem('solar')">Işık Motoru</button>
+    <button class="btn btn-reset" onclick="resetCurrent()">Sıfırla</button>
+  </div>
+</header>
+
+<main>
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">1. Analog Sistem Seçimi</div>
+      <div class="sys-stack">
+        <button class="sys-btn active" id="sys-night" onclick="setSystem('night')">
+          1. Otomatik Gece Lambası
+          <small>LDR Bölücü → LM741 → BC547 → LED Lamba</small>
+        </button>
+        <button class="sys-btn" id="sys-fan" onclick="setSystem('fan')">
+          2. Sıcaklık Kontrollü Mini Fan
+          <small>NTC Bölücü → LM741 → TIP122 + 1N4007 → DC Fan</small>
+        </button>
+        <button class="sys-btn" id="sys-solar" onclick="setSystem('solar')">
+          3. Işık Seviyesine Göre Motor Kontrolü
+          <small>LDR Bölücü → LM741 + Pot Eşik → 2N2222 + 1N4007 → Motor</small>
+        </button>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header"><span id="env-lbl">Ortam Işık Şiddeti (Lux)</span><span class="control-val" id="env-val">80 Lux</span></div>
+        <input type="range" id="env-slider" min="10" max="1000" step="10" value="80" oninput="update()">
+      </div>
+
+      <div class="control-group" style="margin-bottom:0;">
+        <div class="control-header"><span>Eşik Potansiyometresi (V_ref)</span><span class="control-val" id="vref-val">6.0 V</span></div>
+        <input type="range" id="vref-slider" min="1.5" max="10.5" step="0.1" value="6.0" oninput="update()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Sistem Çalışma Mantığı</div>
+      <div class="formula-box" id="sys-info-box">
+        <div><code>Karanlıkta R_LDR ↑ ⇒ V_sensör ↑</code></div>
+        <div><code>V_sensör &gt; V_ref ⇒ LM741 HIGH</code></div>
+        <div style="margin-top:5px;color:var(--slate-light);">
+          12 V tek besleme ile çalışan sistemde ortam karardığında lamba otomatik yanar; aydınlandığında söner.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">
+        <span>4 Katlı Canlı Sinyal Zinciri</span>
+        <span class="control-val" id="load-state-badge">YÜK AKTİF</span>
+      </div>
+
+      <div class="chain-grid">
+        <div class="stage-card" id="st-1">
+          <div class="stage-num">Kat 1 · Sensör</div>
+          <div class="stage-name" id="st1-name">LDR Bölücü</div>
+          <div class="stage-val" id="st1-val">7.85 V</div>
+          <div class="stage-sub" id="st1-sub">R_LDR = 18.9 kΩ</div>
+        </div>
+        <div class="stage-card" id="st-2">
+          <div class="stage-num">Kat 2 · Karşılaştırıcı</div>
+          <div class="stage-name">LM741 Op-Amp</div>
+          <div class="stage-val" id="st2-val">+10.5 V (HIGH)</div>
+          <div class="stage-sub" id="st2-sub">V_ref = 6.0 V</div>
+        </div>
+        <div class="stage-card" id="st-3">
+          <div class="stage-num">Kat 3 · Sürücü</div>
+          <div class="stage-name" id="st3-name">BC547 (NPN)</div>
+          <div class="stage-val" id="st3-val">DOYUM (İletim)</div>
+          <div class="stage-sub" id="st3-sub">1N4007 Koruması: Yok</div>
+        </div>
+        <div class="stage-card" id="st-4">
+          <div class="stage-num">Kat 4 · Çıkış Yükü</div>
+          <div class="stage-name" id="st4-name">LED Gece Lambası</div>
+          <div class="stage-val" id="st4-val">AÇIK (20 mA)</div>
+          <div class="stage-sub" id="st4-sub">12 V Besleme</div>
+        </div>
+      </div>
+
+      <div class="sch-wrap">
+        <svg id="system-svg" viewBox="0 0 780 280" width="100%" height="auto" aria-label="4 Katlı Analog Sistem Şeması">
+          <!-- Background Environment Indicator -->
+          <rect x="14" y="14" width="166" height="252" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+          <text x="97" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#1E3A5F">1. SENSÖR BÖLÜCÜ</text>
+
+          <!-- Divider Top +12V -->
+          <text x="97" y="54" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="800" fill="#D97706">+12 V</text>
+          <line x1="97" y1="60" x2="97" y2="80" stroke="#1E3A5F" stroke-width="2"/>
+          <!-- Upper element -->
+          <rect x="65" y="80" width="64" height="34" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+          <text x="97" y="101" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="800" fill="#92400E" id="svg-top-r">R_sabit</text>
+          <line x1="97" y1="114" x2="97" y2="148" stroke="#1E3A5F" stroke-width="2"/>
+          <circle cx="97" cy="132" r="4" fill="#0EA5E9"/>
+
+          <!-- Lower element -->
+          <rect x="65" y="148" width="64" height="34" rx="5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8"/>
+          <text x="97" y="169" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="800" fill="#0369A1" id="svg-bot-r">LDR</text>
+          <line x1="97" y1="182" x2="97" y2="206" stroke="#1E3A5F" stroke-width="2"/>
+          <line x1="81" y1="206" x2="113" y2="206" stroke="#1E3A5F" stroke-width="2.4"/>
+
+          <text x="97" y="232" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="800" fill="#1E3A5F" id="svg-vsens">V_s = 7.85 V</text>
+          <text x="97" y="250" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748B" id="svg-env-badge">80 Lux</text>
+
+          <!-- Wire 1->2 -->
+          <line x1="97" y1="132" x2="225" y2="132" stroke="#0EA5E9" stroke-width="2.4"/>
+
+          <!-- Stage 2: LM741 -->
+          <rect x="210" y="14" width="166" height="252" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+          <text x="293" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#1E3A5F">2. LM741 KARŞILAŞTIRICI</text>
+
+          <polygon points="245,92 245,192 335,142" fill="#F8FAFC" stroke="#1E3A5F" stroke-width="2.4" stroke-linejoin="round"/>
+          <text x="275" y="146" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="800" fill="#1E3A5F">LM741</text>
+          <text x="252" y="124" font-family="ui-monospace,monospace" font-size="13" font-weight="800" fill="#16A34A">+</text>
+          <text x="252" y="170" font-family="ui-monospace,monospace" font-size="14" font-weight="800" fill="#DC2626">−</text>
+          <line x1="225" y1="132" x2="245" y2="120" stroke="#0EA5E9" stroke-width="2.2"/>
+          <line x1="225" y1="166" x2="245" y2="166" stroke="#D97706" stroke-width="2.2"/>
+          <text x="293" y="218" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="800" fill="#92400E" id="svg-vref">Eşik V_ref = 6.0 V</text>
+          <text x="293" y="242" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="800" fill="#16A34A" id="svg-opout">Çıkış: +10.5 V</text>
+
+          <!-- Wire 2->3 -->
+          <line x1="335" y1="142" x2="425" y2="142" stroke="#1E3A5F" stroke-width="2.4"/>
+
+          <!-- Stage 3: Driver -->
+          <rect x="406" y="14" width="166" height="252" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+          <text x="489" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#1E3A5F">3. BJT SÜRÜCÜ</text>
+
+          <rect x="425" y="130" width="38" height="22" rx="3" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+          <text x="444" y="145" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="800" fill="#92400E">1kΩ</text>
+          <line x1="463" y1="141" x2="488" y2="141" stroke="#1E3A5F" stroke-width="2"/>
+
+          <circle cx="508" cy="141" r="24" fill="#F8FAFC" stroke="#1E3A5F" stroke-width="2.2" id="svg-bjt-ring"/>
+          <line x1="498" y1="127" x2="498" y2="155" stroke="#1E3A5F" stroke-width="3"/>
+          <line x1="488" y1="141" x2="498" y2="141" stroke="#1E3A5F" stroke-width="2"/>
+          <line x1="498" y1="133" x2="520" y2="117" stroke="#1E3A5F" stroke-width="2.2"/>
+          <line x1="498" y1="149" x2="520" y2="165" stroke="#1E3A5F" stroke-width="2.2"/>
+          <line x1="520" y1="165" x2="520" y2="198" stroke="#1E3A5F" stroke-width="2"/>
+          <line x1="505" y1="198" x2="535" y2="198" stroke="#1E3A5F" stroke-width="2.4"/>
+
+          <text x="489" y="226" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="800" fill="#1E3A5F" id="svg-q-label">BC547 (NPN)</text>
+          <text x="489" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#16A34A" id="svg-q-state">DOYUM (İletimde)</text>
+
+          <!-- Wire 3->4 -->
+          <line x1="520" y1="117" x2="520" y2="85" stroke="#1E3A5F" stroke-width="2.2"/>
+          <line x1="520" y1="85" x2="645" y2="85" stroke="#1E3A5F" stroke-width="2.2"/>
+
+          <!-- Stage 4: Load -->
+          <rect x="600" y="14" width="166" height="252" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+          <text x="683" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#1E3A5F">4. ÇIKIŞ YÜKÜ</text>
+          <text x="683" y="54" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="800" fill="#D97706">+12 V</text>
+          <line x1="683" y1="60" x2="683" y2="95" stroke="#1E3A5F" stroke-width="2"/>
+
+          <!-- Load Icon: Night Lamp -->
+          <g id="icon-lamp">
+            <circle cx="683" cy="135" r="36" fill="#FDE68A" id="lamp-glow" opacity="0.8"/>
+            <circle cx="683" cy="135" r="22" fill="#FBBF24" stroke="#1E3A5F" stroke-width="2.2" id="lamp-bulb"/>
+            <path d="M 674 135 Q 683 120 692 135" fill="none" stroke="#92400E" stroke-width="2"/>
+          </g>
+
+          <!-- Load Icon: Fan / Motor -->
+          <g id="icon-rotor" style="display:none;">
+            <circle cx="683" cy="135" r="32" fill="#E0F2FE" stroke="#1E3A5F" stroke-width="2.2"/>
+            <g id="sys-rotor">
+              <line x1="683" y1="108" x2="683" y2="162" stroke="#1E3A5F" stroke-width="4" stroke-linecap="round"/>
+              <line x1="656" y1="135" x2="710" y2="135" stroke="#D97706" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="683" cy="135" r="6" fill="#1E3A5F"/>
+            </g>
+          </g>
+
+          <!-- Flyback indicator for inductive loads -->
+          <g id="sys-flyback-pill" style="display:none;">
+            <rect x="625" y="182" width="116" height="22" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
+            <text x="683" y="197" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#166534">1N4007 Flyback</text>
+          </g>
+
+          <text x="683" y="232" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="800" fill="#1E3A5F" id="svg-load-txt">LAMBA AÇIK</text>
+          <text x="683" y="250" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748B" id="svg-load-sub">I_yük = 20 mA</text>
+        </svg>
+      </div>
+
+      <div class="alert-banner ab-ok" id="sys-banner">
+        Karanlık algılandı (80 Lux): LDR direnci 18.9 kΩ'a yükseldi, V_sensör (7.85 V) eşiği (6.0 V) aştığı için gece lambası yandı.
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const SYSTEMS = {
+  night: {
+    btn: 'sys-night',
+    envLabel: 'Ortam Işık Şiddeti (Lux)',
+    min: 10, max: 1000, step: 10, defEnv: 80, defRef: 6.0,
+    unit: 'Lux',
+    st1Name: 'LDR Bölücü (Alt Kol)',
+    st3Name: 'BC547 (NPN)',
+    st4Name: 'LED Gece Lambası',
+    topR: '10 kΩ',
+    botR: 'LDR',
+    inductive: false,
+    icon: 'lamp',
+    info: `<div><code>Karanlıkta R_LDR ↑ ⇒ V_sensör ↑</code></div>
+           <div><code>V_sensör &gt; V_ref ⇒ LM741 HIGH ⇒ Lamba YANAR</code></div>
+           <div style="margin-top:5px;color:var(--slate-light);">12 V beslemeli gece lambası devresi: Ortam karardıkça LDR direnci artar ve lamba otomatik devreye girer.</div>`
+  },
+  fan: {
+    btn: 'sys-fan',
+    envLabel: 'Ortam Sıcaklığı (°C)',
+    min: 15, max: 65, step: 1, defEnv: 38, defRef: 6.5,
+    unit: '°C',
+    st1Name: 'NTC Bölücü (Üst Kol)',
+    st3Name: 'TIP122 (Darl.)',
+    st4Name: '12V DC Soğutma Fanı',
+    topR: 'NTC',
+    botR: '10 kΩ',
+    inductive: true,
+    icon: 'rotor',
+    info: `<div><code>Sıcaklık ↑ ⇒ R_NTC ↓ ⇒ V_sensör ↑</code></div>
+           <div><code>V_sensör &gt; V_ref ⇒ LM741 HIGH ⇒ Fan ÇALIŞIR</code></div>
+           <div style="margin-top:5px;color:var(--slate-light);">NTC termistör ısındıkça direnci düşer; üst kolda olduğu için çıkış gerilimi yükselir ve TIP122 üzerinden fanı sürer.</div>`
+  },
+  solar: {
+    btn: 'sys-solar',
+    envLabel: 'Ortam Işık Şiddeti (Lux)',
+    min: 10, max: 1000, step: 10, defEnv: 650, defRef: 6.0,
+    unit: 'Lux',
+    st1Name: 'LDR Bölücü (Üst Kol)',
+    st3Name: '2N2222 (NPN)',
+    st4Name: '12V DC Motor',
+    topR: 'LDR',
+    botR: '10 kΩ',
+    inductive: true,
+    icon: 'rotor',
+    info: `<div><code>Aydınlıkta R_LDR ↓ ⇒ V_sensör ↑</code></div>
+           <div><code>V_sensör &gt; V_ref ⇒ LM741 HIGH ⇒ Motor DÖNER</code></div>
+           <div style="margin-top:5px;color:var(--slate-light);">Işık şiddeti belirlenen eşiği geçtiğinde 2N2222 motoru sürer; 1N4007 diyotu kesim anında transistörü korur.</div>`
+  }
+};
+
+let currentSys = 'night';
+let activeLoad = false;
+let rotorAngle = 0;
+
+function setSystem(sysKey) {
+  currentSys = sysKey;
+  const cfg = SYSTEMS[sysKey];
+  document.querySelectorAll('.sys-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(cfg.btn).classList.add('active');
+
+  document.getElementById('env-lbl').textContent = cfg.envLabel;
+  const envSlider = document.getElementById('env-slider');
+  envSlider.min = cfg.min;
+  envSlider.max = cfg.max;
+  envSlider.step = cfg.step;
+  envSlider.value = cfg.defEnv;
+  document.getElementById('vref-slider').value = cfg.defRef;
+
+  document.getElementById('sys-info-box').innerHTML = cfg.info;
+  document.getElementById('icon-lamp').style.display = cfg.icon === 'lamp' ? 'block' : 'none';
+  document.getElementById('icon-rotor').style.display = cfg.icon === 'rotor' ? 'block' : 'none';
+  document.getElementById('sys-flyback-pill').style.display = cfg.inductive ? 'block' : 'none';
+
+  update();
+}
+
+function resetCurrent() {
+  setSystem(currentSys);
+}
+
+function update() {
+  const cfg = SYSTEMS[currentSys];
+  const env = parseFloat(document.getElementById('env-slider').value);
+  const vref = parseFloat(document.getElementById('vref-slider').value);
+  const vcc = 12.0;
+
+  document.getElementById('env-val').textContent = `${env} ${cfg.unit}`;
+  document.getElementById('vref-val').textContent = `${vref.toFixed(1)} V`;
+
+  let rSensK = 10;
+  let vSens = 6.0;
+
+  if (currentSys === 'night') {
+    // LDR on bottom leg: dark -> high R_LDR -> high V_sens
+    rSensK = 150 / Math.pow(env / 10, 0.72);
+    vSens = vcc * (rSensK / (10 + rSensK));
+  } else if (currentSys === 'fan') {
+    // NTC on top leg: hot -> low R_NTC -> high V_sens
+    rSensK = 10 * Math.exp(3500 * (1 / (env + 273.15) - 1 / 298.15));
+    vSens = vcc * (10 / (rSensK + 10));
+  } else {
+    // LDR on top leg: bright -> low R_LDR -> high V_sens
+    rSensK = 150 / Math.pow(env / 10, 0.72);
+    vSens = vcc * (10 / (rSensK + 10));
+  }
+
+  const high = vSens >= vref;
+  activeLoad = high;
+
+  // Stage cards
+  document.getElementById('st1-name').textContent = cfg.st1Name;
+  document.getElementById('st1-val').textContent = `${vSens.toFixed(2)} V`;
+  document.getElementById('st1-sub').textContent = `${currentSys === 'fan' ? 'R_NTC' : 'R_LDR'} = ${rSensK.toFixed(1)} kΩ`;
+
+  document.getElementById('st2-val').textContent = high ? '+10.5 V (HIGH)' : '0.5 V (LOW)';
+  document.getElementById('st2-sub').textContent = `V_ref = ${vref.toFixed(1)} V`;
+
+  document.getElementById('st3-name').textContent = cfg.st3Name;
+  document.getElementById('st3-val').textContent = high ? 'DOYUM (İletim)' : 'KESİM (Açık)';
+  document.getElementById('st3-sub').textContent = cfg.inductive ? '1N4007 Korumalı' : 'Omik Yük';
+
+  document.getElementById('st4-name').textContent = cfg.st4Name;
+  document.getElementById('st4-val').textContent = high ? (cfg.icon === 'lamp' ? 'AÇIK (20 mA)' : 'DÖNÜYOR (350 mA)') : 'KAPALI (0 mA)';
+  document.getElementById('st4-sub').textContent = '12 V Besleme';
+
+  ['st-1', 'st-2', 'st-3', 'st-4'].forEach(id => {
+    document.getElementById(id).classList.toggle('active', high);
+  });
+
+  document.getElementById('load-state-badge').textContent = high ? 'YÜK AKTİF' : 'BEKLEMEDE';
+
+  // SVG updates
+  document.getElementById('svg-top-r').textContent = cfg.topR;
+  document.getElementById('svg-bot-r').textContent = cfg.botR;
+  document.getElementById('svg-vsens').textContent = `V_s = ${vSens.toFixed(2)} V`;
+  document.getElementById('svg-env-badge').textContent = `${env} ${cfg.unit}`;
+  document.getElementById('svg-vref').textContent = `Eşik V_ref = ${vref.toFixed(1)} V`;
+  document.getElementById('svg-opout').textContent = high ? 'Çıkış: +10.5 V' : 'Çıkış: 0.5 V';
+  document.getElementById('svg-opout').setAttribute('fill', high ? '#16A34A' : '#64748B');
+
+  document.getElementById('svg-q-label').textContent = cfg.st3Name;
+  document.getElementById('svg-q-state').textContent = high ? 'DOYUM (İletimde)' : 'KESİM (Yalıtkan)';
+  document.getElementById('svg-q-state').setAttribute('fill', high ? '#16A34A' : '#64748B');
+  document.getElementById('svg-bjt-ring').setAttribute('stroke', high ? '#16A34A' : '#1E3A5F');
+
+  if (cfg.icon === 'lamp') {
+    document.getElementById('lamp-glow').setAttribute('opacity', high ? '0.85' : '0.1');
+    document.getElementById('lamp-bulb').setAttribute('fill', high ? '#FBBF24' : '#CBD5E1');
+    document.getElementById('svg-load-txt').textContent = high ? 'LAMBA AÇIK' : 'LAMBA KAPALI';
+    document.getElementById('svg-load-sub').textContent = high ? 'I_yük = 20 mA' : 'I_yük = 0 mA';
+  } else {
+    document.getElementById('svg-load-txt').textContent = high ? (currentSys === 'fan' ? 'FAN DÖNÜYOR' : 'MOTOR DÖNÜYOR') : 'DURGUN';
+    document.getElementById('svg-load-sub').textContent = high ? 'I_yük = 350 mA' : 'I_yük = 0 mA';
+  }
+
+  const banner = document.getElementById('sys-banner');
+  banner.className = high ? 'alert-banner ab-ok' : 'alert-banner ab-info';
+  if (currentSys === 'night') {
+    banner.textContent = high
+      ? `Karanlık algılandı (${env} Lux): V_sensör (${vSens.toFixed(2)} V) ≥ V_ref (${vref.toFixed(1)} V) olduğundan gece lambası otomatik yandı.`
+      : `Ortam aydınlık (${env} Lux): V_sensör (${vSens.toFixed(2)} V) < V_ref (${vref.toFixed(1)} V) olduğundan lamba tasarruf için kapalı.`;
+  } else if (currentSys === 'fan') {
+    banner.textContent = high
+      ? `Yüksek sıcaklık (${env} °C): NTC direnci ${rSensK.toFixed(1)} kΩ'a düştü, V_sensör (${vSens.toFixed(2)} V) eşiği aştığı için soğutma fanı çalışıyor.`
+      : `Normal sıcaklık (${env} °C): V_sensör (${vSens.toFixed(2)} V) < V_ref (${vref.toFixed(1)} V) olduğu için fan beklemede.`;
+  } else {
+    banner.textContent = high
+      ? `Yeterli ışık (${env} Lux): V_sensör (${vSens.toFixed(2)} V) ≥ V_ref (${vref.toFixed(1)} V) olduğundan DC motor 1N4007 korumasıyla dönüyor.`
+      : `Düşük ışık (${env} Lux): V_sensör (${vSens.toFixed(2)} V) < V_ref (${vref.toFixed(1)} V) olduğu için motor durgun.`;
+  }
+}
+
+function animateRotor() {
+  if (activeLoad && SYSTEMS[currentSys].icon === 'rotor') {
+    rotorAngle = (rotorAngle + 11) % 360;
+    document.getElementById('sys-rotor').setAttribute('transform', `rotate(${rotorAngle} 683 135)`);
+  }
+  requestAnimationFrame(animateRotor);
+}
+
+setSystem('night');
+animateRotor();
+</script>
+</body>
+</html>

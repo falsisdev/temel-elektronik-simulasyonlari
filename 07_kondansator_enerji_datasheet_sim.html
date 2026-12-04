@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kondansatör Seri/Paralel, Enerji ve Ripple Derating | Elektronik Simülasyonları</title>
+<style>
+  :root {
+    --cobalt: #1E3A5F;
+    --cobalt-dark: #142842;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --cyan: #0EA5E9;
+    --cyan-soft: #E0F2FE;
+    --slate: #334155;
+    --slate-light: #64748B;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --danger: #DC2626;
+    --danger-soft: #FEE2E2;
+    --success: #16A34A;
+    --success-soft: #DCFCE7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--slate);
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, var(--cobalt) 0%, var(--cobalt-dark) 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--amber);
+    box-shadow: 0 2px 10px rgba(30, 58, 95, 0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    background: var(--amber);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 12.5px; color: #CBD5E1; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.24); transform: translateY(-1px); }
+  .btn-reset { background: var(--amber); border-color: var(--amber); }
+  .btn-reset:hover { background: #B45309; }
+
+  .top-tabs {
+    max-width: 1380px;
+    margin: 16px auto 0;
+    padding: 0 16px;
+  }
+  .tab-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #E2E8F0;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    gap: 4px;
+  }
+  .tab-btn {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--slate-light);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .tab-btn.active {
+    background: var(--cobalt);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(30, 58, 95, 0.2);
+  }
+
+  main {
+    max-width: 1380px;
+    margin: 14px auto;
+    padding: 0 16px 24px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 1020px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .hidden { display: none !important; }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cobalt);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #F1F5F9;
+    padding: 4px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    padding: 8px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--slate-light);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mode-btn.active { background: var(--cobalt); color: #fff; }
+
+  .ctrl-group { margin-bottom: 12px; }
+  .ctrl-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .val-pill {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--cobalt);
+    background: #EFF6FF;
+    padding: 1px 7px;
+    border-radius: 5px;
+  }
+  select {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--slate);
+    background: #F8FAFC;
+    cursor: pointer;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+
+  .freq-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .f-btn {
+    padding: 7px 4px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .f-btn.active { background: var(--amber); color: #fff; border-color: var(--amber); }
+
+  .svg-wrap {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 10px;
+    overflow: hidden;
+  }
+  svg { width: 100%; height: auto; display: block; }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 850px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+  .metric-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .metric-lbl { font-size: 11px; font-weight: 700; color: var(--slate-light); text-transform: uppercase; }
+  .metric-val { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--cobalt); margin-top: 2px; }
+
+  .status-banner {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border-left: 5px solid var(--cobalt);
+    background: #EFF6FF;
+    font-size: 13px;
+    transition: all 0.2s ease;
+  }
+  .status-banner.ok { border-left-color: var(--success); background: var(--success-soft); color: #14532D; }
+  .status-banner.warn { border-left-color: var(--amber); background: var(--amber-soft); color: #78350F; }
+  .status-banner.danger { border-left-color: var(--danger); background: var(--danger-soft); color: #7F1D1D; }
+  .status-banner strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="badge">Simülatör 7</span>
+    <div>
+      <h1>Kondansatör Seri/Paralel, Enerji ve Ripple Derating</h1>
+      <p>Eşdeğer sığa, E = ½CV² enerji eğrisi, hold-up yedekleme süresi ve elektrolitik datasheet denetimi</p>
+    </div>
+  </div>
+  <div class="presets">
+    <button class="btn" onclick="applyPreset('parallel_bank')">Paralel Bank (Yüksek C)</button>
+    <button class="btn" onclick="applyPreset('series_bank')">Seri Bank (Yüksek V)</button>
+    <button class="btn" onclick="applyPreset('holdup')">Güç Kaynağı Hold-Up</button>
+    <button class="btn" onclick="applyPreset('ripple_danger')">Ripple Tehlike Testi</button>
+    <button class="btn btn-reset" onclick="resetAll()">Sıfırla</button>
+  </div>
+</header>
+
+<div class="top-tabs">
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabBtnBank" onclick="switchTab('bank')">1. Seri / Paralel Bank, Depolanan Enerji & Hold-Up</button>
+    <button class="tab-btn" id="tabBtnData" onclick="switchTab('datasheet')">2. Elektrolitik Datasheet, Kod Çözücü & Ripple Derating</button>
+  </div>
+</div>
+
+<!-- TAB 1: CAPACITOR BANK & ENERGY -->
+<main id="panelBank">
+  <div class="stack">
+    <div class="card">
+      <div class="card-title"><span>Bağlantı Topolojisi</span></div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnParallel" onclick="setTopology('parallel')">Paralel (C₁ + C₂ + C₃)</button>
+        <button class="mode-btn" id="btnSeries" onclick="setTopology('series')">Seri (1 / Σ(1/Cᵢ))</button>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>C₁ Kondansatörü</span><span class="val-pill" id="c1Badge">330 µF</span></div>
+        <select id="selC1" onchange="updateBank()"></select>
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>C₂ Kondansatörü</span><span class="val-pill" id="c2Badge">330 µF</span></div>
+        <select id="selC2" onchange="updateBank()"></select>
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>C₃ Kondansatörü</span><span class="val-pill" id="c3Badge">100 nF (104)</span></div>
+        <select id="selC3" onchange="updateBank()"></select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Gerilim & Yük Parametreleri</span></div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>Şarj Gerilimi (V)</span><span class="val-pill" id="vBankVal">12.0 V</span></div>
+        <input type="range" id="rngVBank" min="1" max="35" step="0.5" value="12" oninput="updateBank()">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>Yük Akımı (I_load)</span><span class="val-pill" id="iLoadVal">100 mA</span></div>
+        <input type="range" id="rngILoad" min="5" max="500" step="5" value="100" oninput="updateBank()">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>İzin Verilen Düşüm (ΔV)</span><span class="val-pill" id="dvVal">1.5 V</span></div>
+        <input type="range" id="rngDV" min="0.2" max="5.0" step="0.1" value="1.5" oninput="updateBank()">
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-lbl">Eşdeğer Sığa (C_eq)</div>
+        <div class="metric-val" id="metCeq">660.1 µF</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Depolanan Enerji (E)</div>
+        <div class="metric-val" id="metEnergy">47.5 mJ</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Hold-Up Süresi (Δt)</div>
+        <div class="metric-val" id="metHoldup">9.90 ms</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Bank Max Gerilim</div>
+        <div class="metric-val" id="metVmax">25 V</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Kondansatör Bankası Şeması & Şarj Doluluk Göstergesi</span>
+        <span style="font-family:var(--mono); font-size:12px; color:var(--amber);" id="bankModeLabel">PARALEL BAĞLANTI</span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="bankSvg" viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Karesel Enerji Eğrisi: E = ½ · C_eq · V²</span></div>
+      <div class="svg-wrap">
+        <svg id="energySvg" viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+
+    <div class="status-banner ok" id="bankBanner">
+      <strong id="bankBannerTitle">Paralel Bağlantı: Sığa Artar, Gerilim Sınırı En Düşük Elemana Eşittir</strong>
+      <span id="bankBannerDesc"></span>
+    </div>
+  </div>
+</main>
+
+<!-- TAB 2: ELECTROLYTIC DATASHEET & RIPPLE DERATING -->
+<main id="panelDatasheet" class="hidden">
+  <div class="stack">
+    <div class="card">
+      <div class="card-title"><span>Elektrolitik Parça Kodu Çözücü</span></div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>Gerilim Kodu</span><span class="val-pill" id="dsVCodeBadge">1E → 25 V</span></div>
+        <select id="dsVCode" onchange="updateDatasheet()">
+          <option value="16" data-code="1C">1C (16 V DC)</option>
+          <option value="25" data-code="1E" selected>1E (25 V DC)</option>
+          <option value="35" data-code="1V">1V (35 V DC)</option>
+          <option value="50" data-code="1H">1H (50 V DC)</option>
+          <option value="100" data-code="2A">2A (100 V DC)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>Sığa EIA Kodu (3 Hane)</span><span class="val-pill" id="dsCCodeBadge">331 → 330 µF</span></div>
+        <select id="dsCCode" onchange="updateDatasheet()">
+          <option value="100" data-code="101">101 (10 × 10¹ = 100 µF)</option>
+          <option value="220" data-code="221">221 (22 × 10¹ = 220 µF)</option>
+          <option value="330" data-code="331" selected>331 (33 × 10¹ = 330 µF)</option>
+          <option value="470" data-code="471">471 (47 × 10¹ = 470 µF)</option>
+          <option value="1000" data-code="102">102 (10 × 10² = 1000 µF)</option>
+          <option value="2200" data-code="222">222 (22 × 10² = 2200 µF)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>Tolerans Kodu</span><span class="val-pill" id="dsTolBadge">M (±20%)</span></div>
+        <select id="dsTolCode" onchange="updateDatasheet()">
+          <option value="M" selected>M (±20% Standart Elektrolitik)</option>
+          <option value="K">K (±10% Hassas)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Ripple Akımı & Gerilim Derating</span></div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>Nominal Ripple @ 120 Hz</span><span class="val-pill" id="dsIRipNomVal">650 mA</span></div>
+        <input type="range" id="rngIRipNom" min="200" max="2000" step="50" value="650" oninput="updateDatasheet()">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>Çalışma Frekansı Çarpanı (k_f)</span><span class="val-pill" id="dsKfBadge">k_f = 1.00</span></div>
+        <div class="freq-grid">
+          <button class="f-btn" data-kf="0.75" data-hz="50 Hz" onclick="setFreq(0.75, '50 Hz')">50 Hz</button>
+          <button class="f-btn active" data-kf="1.00" data-hz="120 Hz" onclick="setFreq(1.00, '120 Hz')">120 Hz</button>
+          <button class="f-btn" data-kf="1.25" data-hz="1 kHz" onclick="setFreq(1.25, '1 kHz')">1 kHz</button>
+          <button class="f-btn" data-kf="1.45" data-hz="100 kHz" onclick="setFreq(1.45, '100 kHz')">100 kHz</button>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>Devre Ripple Akımı (I_ripple)</span><span class="val-pill" id="dsIRipActVal">450 mA</span></div>
+        <input type="range" id="rngIRipAct" min="50" max="2500" step="25" value="450" oninput="updateDatasheet()">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>DC Çalışma Gerilimi (V_DC)</span><span class="val-pill" id="dsVdcVal">15.0 V</span></div>
+        <input type="range" id="rngVdc" min="1" max="100" step="0.5" value="15" oninput="updateDatasheet()">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-header"><span>Ripple Gerilimi (V_ripple_pp)</span><span class="val-pill" id="dsVripVal">2.0 Vpp</span></div>
+        <input type="range" id="rngVrip" min="0" max="20" step="0.2" value="2.0" oninput="updateDatasheet()">
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-lbl">İzin Verilen Max Ripple</div>
+        <div class="metric-val" id="metIripMax">650 mA</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Tepe Gerilim (V_DC + V_pk)</div>
+        <div class="metric-val" id="metVpeak">16.0 V</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Kaçak Akım Sınırı (I_leak)</div>
+        <div class="metric-val" id="metIleak">≤ 49.5 µA</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Derating Durumu</div>
+        <div class="metric-val" id="metDsStatus" style="color:var(--success);">GÜVENLİ</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Elektrolitik Gövde İşareti & Gerilim Tepe Dalga Formu</span></div>
+      <div class="svg-wrap">
+        <svg id="dsSvg" viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+
+    <div class="status-banner ok" id="dsBanner">
+      <strong id="dsBannerTitle">Tüm Datasheet Sınırları Güvenli Bölgede</strong>
+      <span id="dsBannerDesc"></span>
+    </div>
+  </div>
+</main>
+
+<script>
+const CAP_OPTIONS = [
+  { id: '103', label: '103 — 10 nF / 50 V (Seramik)', uF: 0.01, vmax: 50, type: 'ceramic', code: '103' },
+  { id: '473', label: '473 — 47 nF / 50 V (Seramik)', uF: 0.047, vmax: 50, type: 'ceramic', code: '473' },
+  { id: '104', label: '104 — 100 nF / 50 V (Seramik)', uF: 0.1, vmax: 50, type: 'ceramic', code: '104' },
+  { id: '100u', label: '100 µF / 25 V (Elektrolitik)', uF: 100, vmax: 25, type: 'elec', code: '100µF' },
+  { id: '330u', label: '330 µF / 25 V (Elektrolitik)', uF: 330, vmax: 25, type: 'elec', code: '330µF' },
+  { id: '470u', label: '470 µF / 35 V (Elektrolitik)', uF: 470, vmax: 35, type: 'elec', code: '470µF' },
+  { id: '1000u', label: '1000 µF / 25 V (Elektrolitik)', uF: 1000, vmax: 25, type: 'elec', code: '1000µF' },
+  { id: '2200u', label: '2200 µF / 16 V (Elektrolitik)', uF: 2200, vmax: 16, type: 'elec', code: '2200µF' }
+];
+
+const state = {
+  tab: 'bank',
+  topology: 'parallel',
+  kf: 1.0,
+  freqLabel: '120 Hz'
+};
+
+function populateSelects() {
+  ['selC1', 'selC2', 'selC3'].forEach((id, idx) => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = CAP_OPTIONS.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+    sel.value = idx < 2 ? '330u' : '104';
+  });
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.getElementById('panelBank').classList.toggle('hidden', tab !== 'bank');
+  document.getElementById('panelDatasheet').classList.toggle('hidden', tab !== 'datasheet');
+  document.getElementById('tabBtnBank').classList.toggle('active', tab === 'bank');
+  document.getElementById('tabBtnData').classList.toggle('active', tab === 'datasheet');
+}
+
+function setTopology(topo) {
+  state.topology = topo;
+  document.getElementById('btnParallel').classList.toggle('active', topo === 'parallel');
+  document.getElementById('btnSeries').classList.toggle('active', topo === 'series');
+  document.getElementById('bankModeLabel').textContent = topo === 'parallel' ? 'PARALEL BAĞLANTI' : 'SERİ BAĞLANTI';
+  updateBank();
+}
+
+function formatCap(uF) {
+  if (uF >= 1000) return (uF / 1000).toFixed(2) + ' mF';
+  if (uF >= 1) return uF.toFixed(1).replace(/\.0$/, '') + ' µF';
+  return (uF * 1000).toFixed(1).replace(/\.0$/, '') + ' nF';
+}
+
+function formatEnergy(mJ) {
+  if (mJ >= 1000) return (mJ / 1000).toFixed(2) + ' J';
+  if (mJ >= 1) return mJ.toFixed(2) + ' mJ';
+  return (mJ * 1000).toFixed(1) + ' µJ';
+}
+
+function formatTime(ms) {
+  if (ms >= 1000) return (ms / 1000).toFixed(2) + ' s';
+  if (ms >= 1) return ms.toFixed(2) + ' ms';
+  return (ms * 1000).toFixed(1) + ' µs';
+}
+
+function updateBank() {
+  const c1 = CAP_OPTIONS.find(c => c.id === document.getElementById('selC1').value);
+  const c2 = CAP_OPTIONS.find(c => c.id === document.getElementById('selC2').value);
+  const c3 = CAP_OPTIONS.find(c => c.id === document.getElementById('selC3').value);
+  const V = parseFloat(document.getElementById('rngVBank').value);
+  const I_mA = parseFloat(document.getElementById('rngILoad').value);
+  const dV = parseFloat(document.getElementById('rngDV').value);
+
+  document.getElementById('c1Badge').textContent = c1.code;
+  document.getElementById('c2Badge').textContent = c2.code;
+  document.getElementById('c3Badge').textContent = c3.code;
+  document.getElementById('vBankVal').textContent = V.toFixed(1) + ' V';
+  document.getElementById('iLoadVal').textContent = I_mA + ' mA';
+  document.getElementById('dvVal').textContent = dV.toFixed(1) + ' V';
+
+  let C_eq_uF, V_max;
+  if (state.topology === 'parallel') {
+    C_eq_uF = c1.uF + c2.uF + c3.uF;
+    V_max = Math.min(c1.vmax, c2.vmax, c3.vmax);
+  } else {
+    C_eq_uF = 1 / (1 / c1.uF + 1 / c2.uF + 1 / c3.uF);
+    // Series voltage sharing: V_i = V * (C_eq / C_i), so max bank V is min_i(V_max_i * C_i / C_eq)
+    V_max = Math.min(
+      c1.vmax * (c1.uF / C_eq_uF),
+      c2.vmax * (c2.uF / C_eq_uF),
+      c3.vmax * (c3.uF / C_eq_uF)
+    );
+  }
+
+  // E = 0.5 * C(F) * V^2 -> in mJ: 0.5 * C_uF * 1e-6 * V^2 * 1e3 = 0.5 * C_uF * V^2 * 1e-3
+  const E_mJ = 0.5 * C_eq_uF * V * V * 1e-3;
+  // dt(s) = C(F) * dV / I(A) -> in ms: (C_uF * 1e-6 * dV / (I_mA * 1e-3)) * 1e3 = C_uF * dV / I_mA
+  const dt_ms = (C_eq_uF * dV) / I_mA;
+
+  document.getElementById('metCeq').textContent = formatCap(C_eq_uF);
+  document.getElementById('metEnergy').textContent = formatEnergy(E_mJ);
+  document.getElementById('metHoldup').textContent = formatTime(dt_ms);
+  document.getElementById('metVmax').textContent = V_max.toFixed(1).replace(/\.0$/, '') + ' V';
+
+  const overV = V > V_max;
+  const banner = document.getElementById('bankBanner');
+  if (overV) {
+    banner.className = 'status-banner danger';
+    document.getElementById('bankBannerTitle').textContent = 'GERİLİM SINIRI AŞILDI!';
+    document.getElementById('bankBannerDesc').textContent = `Uygulanan ${V.toFixed(1)} V gerilim, bankın maksimum dayanım sınırı olan ${V_max.toFixed(1)} V değerini aşıyor!`;
+  } else if (state.topology === 'series') {
+    banner.className = 'status-banner warn';
+    document.getElementById('bankBannerTitle').textContent = 'Seri Bağlantı: Eşdeğer Sığa Küçülür, Gerilim Paylaşılır';
+    document.getElementById('bankBannerDesc').textContent = `Seri bağlı en küçük kondansatör (${formatCap(Math.min(c1.uF, c2.uF, c3.uF))}) toplam C_eq değerini ve gerilim paylaşımını belirler. Büyük ve küçük sığaları seri bağlarken küçük sığaya daha yüksek gerilim düşer.`;
+  } else {
+    banner.className = 'status-banner ok';
+    document.getElementById('bankBannerTitle').textContent = 'Paralel Bağlantı: Sığalar Toplanır, Enerji ve Hold-Up Artar';
+    document.getElementById('bankBannerDesc').textContent = `Elektrolitik (${c1.code}, ${c2.code}) yüksek enerji ve hold-up sağlarken, paralel seramik (${c3.code}) yüksek frekanslı gürültüleri bastırır.`;
+  }
+
+  drawBankSvg([c1, c2, c3], C_eq_uF, V, V_max);
+  drawEnergyCurve(C_eq_uF, V, E_mJ);
+}
+
+function drawBankSvg(caps, C_eq_uF, V, V_max) {
+  const svg = document.getElementById('bankSvg');
+  const fillPct = Math.min(1, V / Math.max(V_max, 1));
+  const fillColor = V > V_max ? '#DC2626' : '#0EA5E9';
+
+  if (state.topology === 'parallel') {
+    const xs = [250, 440, 630];
+    let items = '';
+    caps.forEach((c, i) => {
+      const x = xs[i];
+      const barH = Math.round(44 * Math.min(1, V / c.vmax));
+      const barCol = V > c.vmax ? '#DC2626' : '#0EA5E9';
+      items += `
+        <line x1="${x}" y1="45" x2="${x}" y2="95" stroke="#334155" stroke-width="2.5"/>
+        <line x1="${x}" y1="145" x2="${x}" y2="185" stroke="#334155" stroke-width="2.5"/>
+        <rect x="${x - 24}" y="95" width="48" height="50" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/>
+        <rect x="${x - 20}" y="${141 - barH}" width="40" height="${barH}" rx="3" fill="${barCol}" opacity="0.28"/>
+        <line x1="${x - 16}" y1="112" x2="${x + 16}" y2="112" stroke="#1E3A5F" stroke-width="3"/>
+        <line x1="${x - 16}" y1="122" x2="${x + 16}" y2="122" stroke="#1E3A5F" stroke-width="3"/>
+        <text x="${x}" y="86" text-anchor="middle" fill="#1E3A5F" font-size="11.5" font-weight="800" font-family="monospace">C${i + 1}: ${c.code}</text>
+        <text x="${x}" y="164" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="700">${c.vmax} V max</text>
+      `;
+    });
+    svg.innerHTML = `
+      <path d="M 90 45 L 630 45 M 90 185 L 630 185" stroke="#334155" stroke-width="3" fill="none"/>
+      <line x1="90" y1="45" x2="90" y2="92" stroke="#334155" stroke-width="3"/>
+      <line x1="90" y1="138" x2="90" y2="185" stroke="#334155" stroke-width="3"/>
+      <circle cx="90" cy="115" r="23" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="2.5"/>
+      <text x="90" y="119" text-anchor="middle" fill="#1E3A5F" font-size="12.5" font-weight="800" font-family="monospace">${V.toFixed(1)}V</text>
+      ${items}
+    `;
+  } else {
+    const xs = [220, 410, 600];
+    let items = '';
+    caps.forEach((c, i) => {
+      const x = xs[i];
+      const vShare = V * (C_eq_uF / c.uF);
+      const barCol = vShare > c.vmax ? '#DC2626' : '#D97706';
+      items += `
+        <rect x="${x - 36}" y="58" width="72" height="58" rx="7" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/>
+        <line x1="${x - 8}" y1="70" x2="${x - 8}" y2="104" stroke="#1E3A5F" stroke-width="3"/>
+        <line x1="${x + 8}" y1="70" x2="${x + 8}" y2="104" stroke="#1E3A5F" stroke-width="3"/>
+        <text x="${x}" y="48" text-anchor="middle" fill="#1E3A5F" font-size="11.5" font-weight="800" font-family="monospace">C${i + 1}: ${c.code}</text>
+        <text x="${x}" y="136" text-anchor="middle" fill="${barCol}" font-size="11.5" font-weight="800" font-family="monospace">V${i + 1} = ${vShare.toFixed(2)} V</text>
+        <text x="${x}" y="152" text-anchor="middle" fill="#64748B" font-size="10">(Sınır: ${c.vmax} V)</text>
+      `;
+    });
+    svg.innerHTML = `
+      <path d="M 90 87 L 184 87 M 256 87 L 374 87 M 446 87 L 564 87 M 636 87 L 690 87 L 690 185 L 90 185 L 90 138" stroke="#334155" stroke-width="3" fill="none"/>
+      <line x1="90" y1="87" x2="90" y2="92" stroke="#334155" stroke-width="3"/>
+      <circle cx="90" cy="115" r="23" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="2.5"/>
+      <text x="90" y="119" text-anchor="middle" fill="#1E3A5F" font-size="12.5" font-weight="800" font-family="monospace">${V.toFixed(1)}V</text>
+      ${items}
+    `;
+  }
+}
+
+function drawEnergyCurve(C_eq_uF, V, E_mJ) {
+  const svg = document.getElementById('energySvg');
+  const maxV = 35;
+  const maxE = 0.5 * C_eq_uF * maxV * maxV * 1e-3;
+  const x0 = 65, x1 = 715, y0 = 175, y1 = 25;
+  const w = x1 - x0, h = y0 - y1;
+
+  let path = '';
+  for (let i = 0; i <= 50; i++) {
+    const vv = (i / 50) * maxV;
+    const ee = 0.5 * C_eq_uF * vv * vv * 1e-3;
+    const px = x0 + (vv / maxV) * w;
+    const py = y0 - (maxE > 0 ? (ee / maxE) * h : 0);
+    path += (i === 0 ? 'M ' : 'L ') + `${px.toFixed(1)} ${py.toFixed(1)} `;
+  }
+
+  const curX = x0 + (V / maxV) * w;
+  const curY = y0 - (maxE > 0 ? (E_mJ / maxE) * h : 0);
+
+  svg.innerHTML = `
+    <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#94A3B8" stroke-width="1.5"/>
+    <line x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0}" stroke="#94A3B8" stroke-width="1.5"/>
+    <path d="${path} L ${x1} ${y0} L ${x0} ${y0} Z" fill="#0EA5E9" opacity="0.12"/>
+    <path d="${path}" fill="none" stroke="#1E3A5F" stroke-width="3"/>
+    <line x1="${curX}" y1="${curY}" x2="${curX}" y2="${y0}" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <line x1="${x0}" y1="${curY}" x2="${curX}" y2="${curY}" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <circle cx="${curX}" cy="${curY}" r="6.5" fill="#D97706" stroke="#fff" stroke-width="2"/>
+    <text x="${Math.min(curX + 10, 560)}" y="${Math.max(curY - 10, 38)}" fill="#92400E" font-size="12" font-weight="800" font-family="monospace">(${V.toFixed(1)} V, ${formatEnergy(E_mJ)})</text>
+    <text x="${(x0 + x1) / 2}" y="198" text-anchor="middle" fill="#64748B" font-size="11.5" font-weight="700">Gerilim V (0 – 35 V)</text>
+    <text x="18" y="${(y0 + y1) / 2}" text-anchor="middle" fill="#64748B" font-size="11.5" font-weight="700" transform="rotate(-90 18 ${(y0 + y1) / 2})">Enerji E</text>
+  `;
+}
+
+// ================= DATASHEET & RIPPLE DERATING =================
+function setFreq(kf, label) {
+  state.kf = kf;
+  state.freqLabel = label;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.toggle('active', b.dataset.hz === label));
+  updateDatasheet();
+}
+
+function updateDatasheet() {
+  const vSel = document.getElementById('dsVCode');
+  const cSel = document.getElementById('dsCCode');
+  const tSel = document.getElementById('dsTolCode');
+
+  const V_rated = parseFloat(vSel.value);
+  const vCode = vSel.options[vSel.selectedIndex].dataset.code;
+  const C_uF = parseFloat(cSel.value);
+  const cCode = cSel.options[cSel.selectedIndex].dataset.code;
+  const tolCode = tSel.value;
+  const tolPct = tolCode === 'M' ? '±20%' : '±10%';
+
+  const I_rip_nom = parseFloat(document.getElementById('rngIRipNom').value);
+  const I_rip_act = parseFloat(document.getElementById('rngIRipAct').value);
+  const V_dc = parseFloat(document.getElementById('rngVdc').value);
+  const V_rip_pp = parseFloat(document.getElementById('rngVrip').value);
+
+  document.getElementById('dsVCodeBadge').textContent = `${vCode} → ${V_rated} V`;
+  document.getElementById('dsCCodeBadge').textContent = `${cCode} → ${C_uF} µF`;
+  document.getElementById('dsTolBadge').textContent = `${tolCode} (${tolPct})`;
+  document.getElementById('dsIRipNomVal').textContent = I_rip_nom + ' mA';
+  document.getElementById('dsKfBadge').textContent = `k_f = ${state.kf.toFixed(2)}`;
+  document.getElementById('dsIRipActVal').textContent = I_rip_act + ' mA';
+  document.getElementById('dsVdcVal').textContent = V_dc.toFixed(1) + ' V';
+  document.getElementById('dsVripVal').textContent = V_rip_pp.toFixed(1) + ' Vpp';
+
+  const I_rip_max = I_rip_nom * state.kf;
+  const V_peak = V_dc + V_rip_pp / 2;
+  const V_safe_80 = V_rated * 0.8;
+  const I_leak_uA = 0.01 * C_uF * V_dc;
+
+  document.getElementById('metIripMax').textContent = Math.round(I_rip_max) + ' mA';
+  document.getElementById('metVpeak').textContent = V_peak.toFixed(1) + ' V';
+  document.getElementById('metIleak').textContent = '≤ ' + I_leak_uA.toFixed(1) + ' µA';
+
+  const ripDanger = I_rip_act > I_rip_max;
+  const voltDanger = V_peak > V_rated;
+  const voltWarn = !voltDanger && V_peak > V_safe_80;
+
+  const statusEl = document.getElementById('metDsStatus');
+  const banner = document.getElementById('dsBanner');
+  if (ripDanger || voltDanger) {
+    statusEl.textContent = 'TEHLİKE!';
+    statusEl.style.color = 'var(--danger)';
+    banner.className = 'status-banner danger';
+    document.getElementById('dsBannerTitle').textContent = 'Datasheet Sınırları Aşıldı!';
+    const reasons = [];
+    if (voltDanger) reasons.push(`Tepe gerilim (${V_peak.toFixed(1)} V) > Nominal (${V_rated} V)`);
+    if (ripDanger) reasons.push(`Ripple akımı (${I_rip_act} mA) > İzin verilen (${Math.round(I_rip_max)} mA @ ${state.freqLabel})`);
+    document.getElementById('dsBannerDesc').textContent = reasons.join(' · ') + '. Aşırı ısınma ve elektrolit kuruması riski var!';
+  } else if (voltWarn || I_rip_act > I_rip_max * 0.85) {
+    statusEl.textContent = 'SINIRDA';
+    statusEl.style.color = 'var(--amber)';
+    banner.className = 'status-banner warn';
+    document.getElementById('dsBannerTitle').textContent = 'Derating Sınırına Yakın (%80+ Kullanım)';
+    document.getElementById('dsBannerDesc').textContent = `Uzun ömür için tepe gerilimi ${V_safe_80.toFixed(1)} V (%80) altında ve ripple akımını makul seviyede tutmanız önerilir.`;
+  } else {
+    statusEl.textContent = 'GÜVENLİ';
+    statusEl.style.color = 'var(--success)';
+    banner.className = 'status-banner ok';
+    document.getElementById('dsBannerTitle').textContent = 'Tüm Datasheet Sınırları Güvenli Bölgede';
+    document.getElementById('dsBannerDesc').textContent = `${vCode} ${cCode} ${tolCode} (${C_uF} µF, ${V_rated} V) kondansatör ${state.freqLabel} frekansında k_f = ${state.kf.toFixed(2)} çarpanı ile güvenle çalışıyor.`;
+  }
+
+  drawDatasheetSvg(vCode, cCode, tolCode, C_uF, V_rated, V_dc, V_rip_pp, V_peak, I_rip_act, I_rip_max);
+}
+
+function drawDatasheetSvg(vCode, cCode, tolCode, C_uF, V_rated, V_dc, V_rip_pp, V_peak, I_rip_act, I_rip_max) {
+  const svg = document.getElementById('dsSvg');
+  // Left: Electrolytic Can (x: 20..230), Right: Voltage Waveform (x: 265..740)
+  const x0 = 285, x1 = 725, y0 = 235, y1 = 35;
+  const maxAxisV = Math.max(V_rated * 1.25, V_peak * 1.15, 30);
+  const toY = (v) => y0 - (v / maxAxisV) * (y0 - y1);
+
+  const yRated = toY(V_rated);
+  const ySafe = toY(V_rated * 0.8);
+  const yDc = toY(V_dc);
+
+  let wavePath = '';
+  for (let i = 0; i <= 80; i++) {
+    const px = x0 + (i / 80) * (x1 - x0);
+    const vInst = V_dc + (V_rip_pp / 2) * Math.sin((i / 80) * Math.PI * 6);
+    const py = toY(Math.max(0, vInst));
+    wavePath += (i === 0 ? 'M ' : 'L ') + `${px.toFixed(1)} ${py.toFixed(1)} `;
+  }
+
+  const waveColor = V_peak > V_rated ? '#DC2626' : '#0EA5E9';
+
+  svg.innerHTML = `
+    <!-- Electrolytic Capacitor Can -->
+    <rect x="40" y="38" width="160" height="175" rx="16" fill="#1E3A5F" stroke="#0F172A" stroke-width="2.5"/>
+    <!-- Negative Stripe -->
+    <rect x="162" y="39" width="32" height="173" rx="6" fill="#CBD5E1"/>
+    <text x="178" y="82" text-anchor="middle" fill="#0F172A" font-size="22" font-weight="900">−</text>
+    <text x="178" y="132" text-anchor="middle" fill="#0F172A" font-size="22" font-weight="900">−</text>
+    <text x="178" y="182" text-anchor="middle" fill="#0F172A" font-size="22" font-weight="900">−</text>
+    <!-- Marking Text -->
+    <text x="102" y="88" text-anchor="middle" fill="#FBBF24" font-size="20" font-weight="800" font-family="monospace">${vCode}</text>
+    <text x="102" y="124" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="monospace">${cCode}</text>
+    <text x="102" y="156" text-anchor="middle" fill="#93C5FD" font-size="18" font-weight="800" font-family="monospace">${tolCode}</text>
+    <text x="102" y="192" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="700">${C_uF} µF · ${V_rated} V</text>
+    <!-- Leads -->
+    <line x1="88" y1="213" x2="88" y2="255" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+    <line x1="152" y1="213" x2="152" y2="245" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+    <text x="88" y="272" text-anchor="middle" fill="#16A34A" font-size="11" font-weight="800">+ Uzun</text>
+    <text x="152" y="262" text-anchor="middle" fill="#64748B" font-size="11" font-weight="800">− Kısa</text>
+
+    <!-- Waveform Axes -->
+    <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#94A3B8" stroke-width="1.5"/>
+    <line x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0}" stroke="#94A3B8" stroke-width="1.5"/>
+
+    <!-- V_rated Danger Line -->
+    <line x1="${x0}" y1="${yRated}" x2="${x1}" y2="${yRated}" stroke="#DC2626" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="${x1 - 4}" y="${yRated - 6}" text-anchor="end" fill="#DC2626" font-size="11" font-weight="800" font-family="monospace">V_rated = ${V_rated} V (SINIR)</text>
+
+    <!-- 80% Derating Line -->
+    <line x1="${x0}" y1="${ySafe}" x2="${x1}" y2="${ySafe}" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="${x1 - 4}" y="${ySafe + 13}" text-anchor="end" fill="#B45309" font-size="10.5" font-weight="700" font-family="monospace">%80 Güvenli = ${(V_rated * 0.8).toFixed(1)} V</text>
+
+    <!-- DC Level & Ripple Wave -->
+    <line x1="${x0}" y1="${yDc}" x2="${x1}" y2="${yDc}" stroke="#64748B" stroke-width="1" stroke-dasharray="2 3"/>
+    <path d="${wavePath}" fill="none" stroke="${waveColor}" stroke-width="3"/>
+
+    <text x="${(x0 + x1) / 2}" y="260" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">
+      V_peak = ${V_peak.toFixed(1)} V  |  I_ripple = ${I_rip_act} mA / ${Math.round(I_rip_max)} mA max
+    </text>
+  `;
+}
+
+function applyPreset(p) {
+  if (p === 'parallel_bank') {
+    switchTab('bank'); setTopology('parallel');
+    document.getElementById('selC1').value = '1000u';
+    document.getElementById('selC2').value = '1000u';
+    document.getElementById('selC3').value = '104';
+    document.getElementById('rngVBank').value = 12;
+    updateBank();
+  } else if (p === 'series_bank') {
+    switchTab('bank'); setTopology('series');
+    document.getElementById('selC1').value = '330u';
+    document.getElementById('selC2').value = '330u';
+    document.getElementById('selC3').value = '470u';
+    document.getElementById('rngVBank').value = 30;
+    updateBank();
+  } else if (p === 'holdup') {
+    switchTab('bank'); setTopology('parallel');
+    document.getElementById('selC1').value = '2200u';
+    document.getElementById('selC2').value = '2200u';
+    document.getElementById('selC3').value = '104';
+    document.getElementById('rngVBank').value = 12;
+    document.getElementById('rngILoad').value = 250;
+    document.getElementById('rngDV').value = 2.0;
+    updateBank();
+  } else if (p === 'ripple_danger') {
+    switchTab('datasheet');
+    document.getElementById('dsVCode').value = '25';
+    document.getElementById('dsCCode').value = '330';
+    document.getElementById('rngIRipNom').value = 650;
+    setFreq(0.75, '50 Hz');
+    document.getElementById('rngIRipAct').value = 950;
+    document.getElementById('rngVdc').value = 22;
+    document.getElementById('rngVrip').value = 8.0;
+    updateDatasheet();
+  }
+}
+
+function resetAll() {
+  populateSelects();
+  setTopology('parallel');
+  document.getElementById('rngVBank').value = 12;
+  document.getElementById('rngILoad').value = 100;
+  document.getElementById('rngDV').value = 1.5;
+  updateBank();
+  document.getElementById('dsVCode').value = '25';
+  document.getElementById('dsCCode').value = '330';
+  document.getElementById('dsTolCode').value = 'M';
+  document.getElementById('rngIRipNom').value = 650;
+  document.getElementById('rngIRipAct').value = 450;
+  document.getElementById('rngVdc').value = 15;
+  document.getElementById('rngVrip').value = 2.0;
+  setFreq(1.00, '120 Hz');
+}
+
+populateSelects();
+updateBank();
+updateDatasheet();
+</script>
+</body>
+</html>

@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dijital Multimetre (DMM) ve Direnç Kod Çözücü | Elektronik Simülasyonları</title>
+<style>
+  :root {
+    --cobalt: #1E3A5F;
+    --cobalt-dark: #142842;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --cyan: #0EA5E9;
+    --cyan-soft: #E0F2FE;
+    --slate: #334155;
+    --slate-light: #64748B;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --danger: #DC2626;
+    --danger-soft: #FEE2E2;
+    --success: #16A34A;
+    --success-soft: #DCFCE7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--slate);
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, var(--cobalt) 0%, var(--cobalt-dark) 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--amber);
+    box-shadow: 0 2px 10px rgba(30, 58, 95, 0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    background: var(--amber);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 12.5px; color: #CBD5E1; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.24); transform: translateY(-1px); }
+  .btn-reset { background: var(--amber); border-color: var(--amber); }
+  .btn-reset:hover { background: #B45309; }
+
+  .top-tabs {
+    max-width: 1380px;
+    margin: 16px auto 0;
+    padding: 0 16px;
+  }
+  .tab-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #E2E8F0;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    gap: 4px;
+  }
+  .tab-btn {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--slate-light);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .tab-btn.active {
+    background: var(--cobalt);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(30, 58, 95, 0.2);
+  }
+
+  main {
+    max-width: 1380px;
+    margin: 14px auto;
+    padding: 0 16px 24px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 1020px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .hidden { display: none !important; }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cobalt);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .scenario-list { display: flex; flex-direction: column; gap: 7px; }
+  .scen-btn {
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    color: var(--slate);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .scen-btn:hover { border-color: var(--cobalt); background: #EFF6FF; }
+  .scen-btn.active {
+    background: var(--cobalt);
+    color: #fff;
+    border-color: var(--cobalt);
+  }
+  .scen-tag {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(148,163,184,0.2);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .scen-btn.active .scen-tag { background: var(--amber); color: #fff; }
+  .scen-tag.warn { background: var(--danger-soft); color: var(--danger); }
+
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed #E2E8F0;
+    font-size: 13px;
+  }
+  .ctrl-row:last-child { border-bottom: none; }
+  .toggle-group {
+    display: flex;
+    gap: 4px;
+    background: #F1F5F9;
+    padding: 3px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+  .t-btn {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate-light);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .t-btn.active { background: var(--cobalt); color: #fff; }
+  .t-btn.danger.active { background: var(--danger); color: #fff; }
+
+  .dial-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .dial-pill {
+    padding: 7px 6px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .dial-pill:hover { border-color: var(--amber); }
+  .dial-pill.active { background: var(--amber); color: #fff; border-color: var(--amber); }
+
+  .jack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .jack-pill {
+    padding: 7px 6px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .jack-pill.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  .btn-action {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: none;
+    background: var(--amber);
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    margin-top: 8px;
+  }
+  .btn-action:hover { background: #B45309; }
+  .btn-action:disabled { background: #CBD5E1; color: #64748B; cursor: not-allowed; }
+
+  .svg-wrap {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 10px;
+    overflow: hidden;
+  }
+  svg { width: 100%; height: auto; display: block; }
+
+  .status-banner {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border-left: 5px solid var(--cobalt);
+    background: #EFF6FF;
+    font-size: 13px;
+    transition: all 0.2s ease;
+  }
+  .status-banner.ok { border-left-color: var(--success); background: var(--success-soft); color: #14532D; }
+  .status-banner.warn { border-left-color: var(--amber); background: var(--amber-soft); color: #78350F; }
+  .status-banner.danger { border-left-color: var(--danger); background: var(--danger-soft); color: #7F1D1D; }
+  .status-banner strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 650px) { .metrics-grid { grid-template-columns: 1fr; } }
+  .metric-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .metric-lbl { font-size: 11px; font-weight: 700; color: var(--slate-light); text-transform: uppercase; }
+  .metric-val { font-family: var(--mono); font-size: 17px; font-weight: 800; color: var(--cobalt); margin-top: 2px; }
+
+  /* Resistor Decoder Styles */
+  .band-group { margin-bottom: 12px; }
+  .band-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cobalt);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .swatch-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 2px solid rgba(15,23,42,0.18);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    position: relative;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active {
+    outline: 2.5px solid var(--cobalt);
+    outline-offset: 2px;
+    transform: scale(1.1);
+  }
+  .r-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .r-chip {
+    padding: 5px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--cobalt);
+    cursor: pointer;
+  }
+  .r-chip:hover { background: var(--amber-soft); border-color: var(--amber); }
+
+  @keyframes flowDots {
+    to { stroke-dashoffset: -24; }
+  }
+  .current-flow {
+    stroke-dasharray: 6 6;
+    animation: flowDots 0.7s linear infinite;
+  }
+  @keyframes sparkPulse {
+    0%, 100% { transform: scale(1); opacity: 0.95; }
+    50% { transform: scale(1.18); opacity: 0.55; }
+  }
+  .spark-anim {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: sparkPulse 0.45s ease-in-out infinite;
+  }
+  #dialKnob {
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: 150px 270px;
+  }
+  #redPlugGroup, #blackPlugGroup {
+    transition: transform 0.25s ease;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="badge">Simülatör 6</span>
+    <div>
+      <h1>Dijital Multimetre (DMM) ve Direnç Kod Çözücü</h1>
+      <p>Ölçüm modları, prob soket hataları, sigorta koruması ve 4/5-bant renk kodu analizi</p>
+    </div>
+  </div>
+  <div class="presets">
+    <button class="btn" onclick="quickScenario('v_led')">5 V LED Gerilim</button>
+    <button class="btn" onclick="quickScenario('i_series')">Seri Akım</button>
+    <button class="btn" onclick="quickScenario('fuse_blow')">Sigorta Hatası!</button>
+    <button class="btn" onclick="quickScenario('diode_test')">Diyot Testi</button>
+    <button class="btn" onclick="switchTab('resistor')">Direnç Kod Çözücü</button>
+    <button class="btn btn-reset" onclick="resetAll()">Sıfırla</button>
+  </div>
+</header>
+
+<div class="top-tabs">
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabBtnDmm" onclick="switchTab('dmm')">1. Dijital Multimetre (DMM) Ölçüm Laboratuvarı</button>
+    <button class="tab-btn" id="tabBtnRes" onclick="switchTab('resistor')">2. 4-Bant / 5-Bant Direnç Renk Kodu & E12 Çözücü</button>
+  </div>
+</div>
+
+<!-- TAB 1: DMM SIMULATOR -->
+<main id="panelDmm">
+  <div class="stack">
+    <div class="card">
+      <div class="card-title"><span>Ölçüm Senaryosu</span></div>
+      <div class="scenario-list" id="scenarioList">
+        <button class="scen-btn active" data-scen="v_led" onclick="selectScenario('v_led')">
+          <span>5 V LED Devresi Gerilim Ölçümü (Paralel)</span>
+          <span class="scen-tag">V DC</span>
+        </button>
+        <button class="scen-btn" data-scen="i_series" onclick="selectScenario('i_series')">
+          <span>Seri Akım Ölçümü (Devre Kesilerek)</span>
+          <span class="scen-tag">mA</span>
+        </button>
+        <button class="scen-btn" data-scen="fuse_blow" onclick="selectScenario('fuse_blow')">
+          <span>Akım Soketinde Unutulan Prob ile Paralel Dokunma</span>
+          <span class="scen-tag warn">Sigorta!</span>
+        </button>
+        <button class="scen-btn" data-scen="ohm_live" onclick="selectScenario('ohm_live')">
+          <span>Enerjili Devrede Ω Ölçme Hatası</span>
+          <span class="scen-tag warn">Ω Hata</span>
+        </button>
+        <button class="scen-btn" data-scen="diode_test" onclick="selectScenario('diode_test')">
+          <span>Diyot Yön Testi ve Buzzer Süreklilik</span>
+          <span class="scen-tag">Diyot</span>
+        </button>
+        <button class="scen-btn" data-scen="ac_mains" onclick="selectScenario('ac_mains')">
+          <span>12 V AC Trafo Çıkışı Ölçümü</span>
+          <span class="scen-tag">V AC</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>DMM Döner Anahtar & Prob Soketleri</span></div>
+      <div style="font-size:12px; color:var(--slate-light); margin-bottom:4px;">Döner Anahtar Modu (SVG üzerinden de tıklanabilir):</div>
+      <div class="dial-grid" id="dialGrid">
+        <button class="dial-pill active" data-mode="VDC" onclick="setDial('VDC')">V DC</button>
+        <button class="dial-pill" data-mode="VAC" onclick="setDial('VAC')">V AC</button>
+        <button class="dial-pill" data-mode="OHM" onclick="setDial('OHM')">Ω</button>
+        <button class="dial-pill" data-mode="DIODE" onclick="setDial('DIODE')">Diyot / 🔊</button>
+        <button class="dial-pill" data-mode="MA" onclick="setDial('MA')">mA</button>
+        <button class="dial-pill" data-mode="10A" onclick="setDial('10A')">10 A</button>
+      </div>
+
+      <div style="font-size:12px; color:var(--slate-light); margin-top:12px; margin-bottom:4px;">Kırmızı Prob Soketi (Siyah prob COM'da):</div>
+      <div class="jack-grid">
+        <button class="jack-pill active" data-jack="V_OHM" onclick="setJack('V_OHM')">V / Ω</button>
+        <button class="jack-pill" data-jack="MA" onclick="setJack('MA')">mA (Sigortalı)</button>
+        <button class="jack-pill" data-jack="10A" onclick="setJack('10A')">10 A</button>
+      </div>
+
+      <button class="btn-action" id="btnResetFuse" onclick="replaceFuse()" disabled>Sigorta Sağlam (Yenilemeye Gerek Yok)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Devre & Prob Kontrolleri</span></div>
+      <div class="ctrl-row">
+        <span>Prob Polaritesi (Kırmızı / Siyah)</span>
+        <div class="toggle-group">
+          <button class="t-btn active" id="polNormBtn" onclick="setPolarity(false)">Doğru</button>
+          <button class="t-btn" id="polRevBtn" onclick="setPolarity(true)">Ters (-)</button>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <span>Devre Güç Kaynağı</span>
+        <div class="toggle-group">
+          <button class="t-btn active" id="pwrOnBtn" onclick="setPower(true)">AÇIK</button>
+          <button class="t-btn" id="pwrOffBtn" onclick="setPower(false)">KAPALI</button>
+        </div>
+      </div>
+      <div class="ctrl-row" id="diodeDirRow">
+        <span>Diyot Yönü / Kısa Devre</span>
+        <div class="toggle-group">
+          <button class="t-btn active" id="diodeFwdBtn" onclick="setDiodeMode('fwd')">İleri</button>
+          <button class="t-btn" id="diodeRevBtn" onclick="setDiodeMode('rev')">Ters</button>
+          <button class="t-btn" id="diodeShortBtn" onclick="setDiodeMode('short')">Kısa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">
+        <span>İnteraktif Multimetre & Test Devresi</span>
+        <span style="font-family:var(--mono); font-size:12px; color:var(--amber);" id="fuseBadge">SİGORTA: SAĞLAM</span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="dmmSvg" viewBox="0 0 820 440" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="dmmBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E3A5F"/>
+              <stop offset="100%" stop-color="#0F172A"/>
+            </linearGradient>
+            <linearGradient id="lcdGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D9EAD3"/>
+              <stop offset="100%" stop-color="#C3DBC0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- DMM OUTER HOLSTER -->
+          <rect x="24" y="18" width="252" height="404" rx="22" fill="#D97706"/>
+          <rect x="34" y="28" width="232" height="384" rx="16" fill="url(#dmmBody)"/>
+          <text x="150" y="49" text-anchor="middle" fill="#CBD5E1" font-size="11" font-weight="700" letter-spacing="1.2">DİJİTAL MULTİMETRE</text>
+
+          <!-- LCD SCREEN -->
+          <rect x="48" y="58" width="204" height="86" rx="8" fill="#334155"/>
+          <rect x="53" y="63" width="194" height="76" rx="6" fill="url(#lcdGrad)"/>
+          <text id="lcdModeTag" x="62" y="79" fill="#1E293B" font-size="11" font-weight="700" font-family="monospace">DC</text>
+          <text id="lcdWarnTag" x="239" y="79" text-anchor="end" fill="#DC2626" font-size="10.5" font-weight="800" font-family="sans-serif"></text>
+          <text id="lcdMain" x="236" y="118" text-anchor="end" fill="#0F172A" font-size="30" font-weight="800" font-family="monospace">5.00 V</text>
+          <text id="lcdSub" x="62" y="132" fill="#334155" font-size="10.5" font-weight="600" font-family="sans-serif">Otomatik Aralık · 10 MΩ</text>
+
+          <!-- ROTARY DIAL BASE -->
+          <circle cx="150" cy="242" r="56" fill="#0F172A" stroke="#475569" stroke-width="2"/>
+          <circle cx="150" cy="242" r="46" fill="#1E293B"/>
+
+          <!-- Dial Labels (Clickable) -->
+          <g font-family="monospace" font-size="11" font-weight="800" cursor="pointer">
+            <text x="150" y="176" text-anchor="middle" fill="#F8FAFC" onclick="setDial('VDC')">V DC</text>
+            <text x="218" y="206" text-anchor="start" fill="#F8FAFC" onclick="setDial('VAC')">V AC</text>
+            <text x="218" y="282" text-anchor="start" fill="#F8FAFC" onclick="setDial('OHM')">Ω</text>
+            <text x="150" y="314" text-anchor="middle" fill="#FBBF24" onclick="setDial('DIODE')">DİYOT</text>
+            <text x="82" y="282" text-anchor="end" fill="#F8FAFC" onclick="setDial('MA')">mA</text>
+            <text x="82" y="206" text-anchor="end" fill="#F8FAFC" onclick="setDial('10A')">10A</text>
+          </g>
+
+          <!-- Rotary Knob (rotates around 150, 242) -->
+          <g id="dialKnob" style="transform-origin: 150px 242px;">
+            <circle cx="150" cy="242" r="36" fill="#334155" stroke="#64748B" stroke-width="2"/>
+            <rect x="145" y="208" width="10" height="68" rx="4" fill="#475569"/>
+            <polygon points="150,208 144,222 156,222" fill="#D97706"/>
+          </g>
+
+          <!-- PROBE JACKS (Clickable) -->
+          <g cursor="pointer">
+            <!-- 10A Jack -->
+            <circle cx="78" cy="364" r="16" fill="#0F172A" stroke="#DC2626" stroke-width="3" onclick="setJack('10A')"/>
+            <circle cx="78" cy="364" r="8" fill="#020617" onclick="setJack('10A')"/>
+            <text x="78" y="394" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="700" font-family="monospace">10A</text>
+
+            <!-- mA Jack -->
+            <circle cx="126" cy="364" r="16" fill="#0F172A" stroke="#DC2626" stroke-width="3" onclick="setJack('MA')"/>
+            <circle cx="126" cy="364" r="8" fill="#020617" onclick="setJack('MA')"/>
+            <text x="126" y="394" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="700" font-family="monospace">mA</text>
+
+            <!-- COM Jack -->
+            <circle cx="174" cy="364" r="16" fill="#0F172A" stroke="#94A3B8" stroke-width="3"/>
+            <circle cx="174" cy="364" r="8" fill="#020617"/>
+            <text x="174" y="394" text-anchor="middle" fill="#E2E8F0" font-size="10.5" font-weight="700" font-family="monospace">COM</text>
+
+            <!-- V/OHM Jack -->
+            <circle cx="222" cy="364" r="16" fill="#0F172A" stroke="#DC2626" stroke-width="3" onclick="setJack('V_OHM')"/>
+            <circle cx="222" cy="364" r="8" fill="#020617" onclick="setJack('V_OHM')"/>
+            <text x="222" y="394" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="700" font-family="monospace">V / Ω</text>
+          </g>
+
+          <!-- TEST CIRCUIT PANEL (Right side x: 300..800) -->
+          <rect x="304" y="20" width="496" height="400" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+          <text id="circuitTitle" x="322" y="46" fill="#1E3A5F" font-size="13.5" font-weight="700">TEST DEVRESİ: 5 V LED DEVRESİ (PARALEL ÖLÇÜM)</text>
+          <text id="circuitSub" x="322" y="64" fill="#64748B" font-size="11.5">Voltmetre devreye paralel bağlanır; iç direnci ~10 MΩ olduğu için akım çekmez.</text>
+
+          <!-- Dynamic Circuit Group -->
+          <g id="circuitGroup"></g>
+
+          <!-- Probe Wires (Bezier curves from jacks to circuit test points) -->
+          <path id="blackWire" d="M 174 364 C 174 430, 360 430, 480 280" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+          <path id="redWire" d="M 222 364 C 222 420, 390 410, 480 140" fill="none" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- Plugs in Jacks -->
+          <circle id="blackPlug" cx="174" cy="364" r="9" fill="#334155" stroke="#0F172A" stroke-width="2"/>
+          <circle id="redPlug" cx="222" cy="364" r="9" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+
+          <!-- Probe Tips -->
+          <g id="blackTip">
+            <circle cx="480" cy="280" r="6" fill="#1E293B" stroke="#fff" stroke-width="2"/>
+            <rect x="488" y="270" width="38" height="18" rx="4" fill="#1E293B"/>
+            <text x="507" y="283" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="monospace">COM</text>
+          </g>
+          <g id="redTip">
+            <circle cx="480" cy="140" r="6" fill="#DC2626" stroke="#fff" stroke-width="2"/>
+            <rect x="488" y="130" width="38" height="18" rx="4" fill="#DC2626"/>
+            <text x="507" y="143" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="monospace">+</text>
+          </g>
+
+          <!-- Fuse Blow Spark Effect -->
+          <g id="fuseSpark" class="hidden">
+            <polygon class="spark-anim" points="126,335 134,352 152,348 139,362 150,378 132,370 124,388 118,370 100,375 113,360 102,345 120,352" fill="#F59E0B" stroke="#DC2626" stroke-width="2"/>
+            <rect x="52" y="308" width="150" height="24" rx="6" fill="#DC2626"/>
+            <text x="127" y="324" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">KISA DEVRE! SİGORTA ATTI</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="status-banner ok" id="dmmBanner">
+      <strong id="dmmBannerTitle">Doğru Ölçüm Bağlantısı</strong>
+      <span id="dmmBannerDesc">Voltmetre V DC modunda ve kırmızı prob V/Ω soketinde. Devreye paralel bağlanarak 5.00 V kaynak gerilimini güvenle ölçüyor.</span>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-lbl">DMM İç Empedansı</div>
+        <div class="metric-val" id="metImpedance">10 MΩ</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Ölçüm Bağlantısı</div>
+        <div class="metric-val" id="metConn">Paralel</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Güvenlik Durumu</div>
+        <div class="metric-val" id="metSafety" style="color:var(--success);">GÜVENLİ</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- TAB 2: RESISTOR COLOR CODE DECODER -->
+<main id="panelResistor" class="hidden">
+  <div class="stack">
+    <div class="card">
+      <div class="card-title"><span>Bant Sayısı & Hızlı Değerler</span></div>
+      <div class="ctrl-row" style="padding-top:0;">
+        <span>Direnç Tipi</span>
+        <div class="toggle-group">
+          <button class="t-btn active" id="btn4Band" onclick="setBandCount(4)">4-Bant</button>
+          <button class="t-btn" id="btn5Band" onclick="setBandCount(5)">5-Bant</button>
+        </div>
+      </div>
+      <div style="font-size:12px; color:var(--slate-light); margin-top:8px;">Hazır Standart Dirençler:</div>
+      <div class="r-presets">
+        <button class="r-chip" onclick="applyResPreset(4,[2,2,1,10])">220 Ω ±5%</button>
+        <button class="r-chip" onclick="applyResPreset(4,[3,3,1,10])">330 Ω ±5%</button>
+        <button class="r-chip" onclick="applyResPreset(4,[1,0,2,1])">1 kΩ ±1%</button>
+        <button class="r-chip" onclick="applyResPreset(4,[4,7,2,10])">4.7 kΩ ±5%</button>
+        <button class="r-chip" onclick="applyResPreset(5,[1,0,0,2,1])">10 kΩ ±1% (5B)</button>
+        <button class="r-chip" onclick="applyResPreset(5,[4,7,5,1,1])">4.75 kΩ ±1% (5B)</button>
+      </div>
+    </div>
+
+    <div class="card" id="bandPickersCard">
+      <div class="card-title"><span>Renk Bantlarını Seçin</span></div>
+      <div id="bandPickers"></div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">
+        <span>Görsel Direnç & Kod Çözümleme</span>
+        <span style="font-family:var(--mono); font-size:13px; color:var(--amber);" id="resBadge">220 Ω ±5%</span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="resSvg" viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg">
+          <!-- Leads -->
+          <line x1="40" y1="120" x2="720" y2="120" stroke="#94A3B8" stroke-width="10" stroke-linecap="round"/>
+          <!-- Resistor Body -->
+          <path id="resBodyShape" d="M 180 76 C 195 72, 220 72, 240 82 L 520 82 C 540 72, 565 72, 580 76 C 594 82, 594 158, 580 164 C 565 168, 540 168, 520 158 L 240 158 C 220 168, 195 168, 180 164 C 166 158, 166 82, 180 76 Z" fill="#F3E5AB" stroke="#CBD5E1" stroke-width="2"/>
+          <!-- Bands Container -->
+          <g id="resBandsGroup"></g>
+          <!-- Callout Labels Container -->
+          <g id="resLabelsGroup"></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-lbl">Nominal Değer</div>
+        <div class="metric-val" id="resNominal">220 Ω</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">Tolerans Aralığı</div>
+        <div class="metric-val" id="resRange" style="font-size:15px;">209 Ω – 231 Ω</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-lbl">En Yakın E12 Standart</div>
+        <div class="metric-val" id="resE12" style="color:var(--success);">220 Ω (%0.0 fark)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Tolerans Alt / Üst Sınır Çubuğu</span></div>
+      <div class="svg-wrap" style="padding:8px;">
+        <svg id="tolBarSvg" viewBox="0 0 740 90" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ================= STATE =================
+const dmmState = {
+  tab: 'dmm',
+  scenario: 'v_led',
+  dial: 'VDC',      // VDC, VAC, OHM, DIODE, MA, 10A
+  jack: 'V_OHM',    // V_OHM, MA, 10A
+  reversed: false,
+  powerOn: true,
+  diodeMode: 'fwd', // fwd, rev, short
+  fuseBlown: false
+};
+
+const SCENARIOS = {
+  v_led: {
+    title: 'TEST DEVRESİ: 5 V LED DEVRESİ (PARALEL ÖLÇÜM)',
+    sub: 'Voltmetre devreye paralel bağlanır; iç direnci ~10 MΩ olduğu için akım çekmez.',
+    conn: 'Paralel',
+    redTip: { x: 640, y: 120 },
+    blackTip: { x: 640, y: 310 }
+  },
+  i_series: {
+    title: 'TEST DEVRESİ: SERİ AKIM ÖLÇÜMÜ (DEVRE KESİLEREK)',
+    sub: 'Ampermetre akım yolunu açıp seri bağlanır; şönt direnci çok düşüktür (~0.1 Ω).',
+    conn: 'Seri',
+    redTip: { x: 525, y: 120 },
+    blackTip: { x: 635, y: 120 }
+  },
+  fuse_blow: {
+    title: 'TEST DEVRESİ: AKIM SOKETİNDE UNUTULAN PROB (PARALEL HATA!)',
+    sub: 'Kırmızı prob mA veya 10A soketindeyken 5 V kaynağa paralel dokunulursa kısa devre oluşur!',
+    conn: 'Paralel (Hatalı)',
+    redTip: { x: 420, y: 120 },
+    blackTip: { x: 420, y: 310 }
+  },
+  ohm_live: {
+    title: 'TEST DEVRESİ: ENERJİLİ DEVREDE DİRENÇ (Ω) ÖLÇME',
+    sub: 'Ω modunda DMM kendi test akımını gönderir; devre enerjiliyse hatalı okuma / koruma uyarısı oluşur.',
+    conn: 'Paralel (220 Ω)',
+    redTip: { x: 520, y: 120 },
+    blackTip: { x: 660, y: 120 }
+  },
+  diode_test: {
+    title: 'TEST DEVRESİ: DİYOT YÖN TESTİ VE BUZZER SÜREKLİLİK',
+    sub: 'İleri yönde silisyum diyot ~0.68 V eşik gerilimi verir; ters yönde OL (Açık Devre) okunur.',
+    conn: 'Paralel (Diyot)',
+    redTip: { x: 500, y: 205 },
+    blackTip: { x: 670, y: 205 }
+  },
+  ac_mains: {
+    title: 'TEST DEVRESİ: 12 V AC TRAFO SEKONDER ÇIKIŞI',
+    sub: 'Alternatif gerilim V AC modunda RMS değer (12.0 V~) olarak ölçülür; V DC modunda ortalama 0 V görülür.',
+    conn: 'Paralel (AC)',
+    redTip: { x: 540, y: 120 },
+    blackTip: { x: 540, y: 310 }
+  }
+};
+
+const DIAL_ANGLES = {
+  VDC: 0,
+  VAC: 60,
+  OHM: 120,
+  DIODE: 180,
+  MA: 240,
+  '10A': 300
+};
+
+const JACK_POS = {
+  '10A': { x: 78, y: 364 },
+  'MA': { x: 126, y: 364 },
+  'V_OHM': { x: 222, y: 364 }
+};
+
+function switchTab(tab) {
+  dmmState.tab = tab;
+  document.getElementById('panelDmm').classList.toggle('hidden', tab !== 'dmm');
+  document.getElementById('panelResistor').classList.toggle('hidden', tab !== 'resistor');
+  document.getElementById('tabBtnDmm').classList.toggle('active', tab === 'dmm');
+  document.getElementById('tabBtnRes').classList.toggle('active', tab === 'resistor');
+}
+
+function quickScenario(scen) {
+  switchTab('dmm');
+  selectScenario(scen);
+}
+
+function selectScenario(scen) {
+  dmmState.scenario = scen;
+  document.querySelectorAll('.scen-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.scen === scen);
+  });
+
+  // Set realistic defaults for each scenario
+  if (scen === 'v_led') {
+    dmmState.dial = 'VDC'; dmmState.jack = 'V_OHM'; dmmState.powerOn = true; dmmState.reversed = false;
+  } else if (scen === 'i_series') {
+    dmmState.dial = 'MA'; dmmState.jack = 'MA'; dmmState.powerOn = true; dmmState.reversed = false;
+  } else if (scen === 'fuse_blow') {
+    dmmState.dial = 'VDC'; dmmState.jack = 'MA'; dmmState.powerOn = true; dmmState.reversed = false;
+    dmmState.fuseBlown = true;
+  } else if (scen === 'ohm_live') {
+    dmmState.dial = 'OHM'; dmmState.jack = 'V_OHM'; dmmState.powerOn = true; dmmState.reversed = false;
+  } else if (scen === 'diode_test') {
+    dmmState.dial = 'DIODE'; dmmState.jack = 'V_OHM'; dmmState.powerOn = false; dmmState.reversed = false;
+    dmmState.diodeMode = 'fwd';
+  } else if (scen === 'ac_mains') {
+    dmmState.dial = 'VAC'; dmmState.jack = 'V_OHM'; dmmState.powerOn = true; dmmState.reversed = false;
+  }
+  updateDmmUI();
+}
+
+function setDial(mode) {
+  dmmState.dial = mode;
+  updateDmmUI();
+}
+
+function setJack(jack) {
+  dmmState.jack = jack;
+  // Check if moving into MA/10A while touching parallel live 5V source
+  if ((jack === 'MA' || jack === '10A') && (dmmState.scenario === 'v_led' || dmmState.scenario === 'fuse_blow') && dmmState.powerOn) {
+    if (jack === 'MA') dmmState.fuseBlown = true;
+  }
+  updateDmmUI();
+}
+
+function setPolarity(rev) {
+  dmmState.reversed = rev;
+  updateDmmUI();
+}
+
+function setPower(on) {
+  dmmState.powerOn = on;
+  updateDmmUI();
+}
+
+function setDiodeMode(m) {
+  dmmState.diodeMode = m;
+  updateDmmUI();
+}
+
+function replaceFuse() {
+  dmmState.fuseBlown = false;
+  if (dmmState.scenario === 'fuse_blow' && dmmState.jack === 'MA') {
+    dmmState.jack = 'V_OHM';
+  }
+  updateDmmUI();
+}
+
+function resetAll() {
+  dmmState.fuseBlown = false;
+  dmmState.reversed = false;
+  dmmState.powerOn = true;
+  selectScenario('v_led');
+  applyResPreset(4, [2, 2, 1, 10]);
+}
+
+function updateDmmUI() {
+  // Update control buttons
+  document.querySelectorAll('.dial-pill').forEach(b => b.classList.toggle('active', b.dataset.mode === dmmState.dial));
+  document.querySelectorAll('.jack-pill').forEach(b => b.classList.toggle('active', b.dataset.jack === dmmState.jack));
+  document.getElementById('polNormBtn').classList.toggle('active', !dmmState.reversed);
+  document.getElementById('polRevBtn').classList.toggle('active', dmmState.reversed);
+  document.getElementById('pwrOnBtn').classList.toggle('active', dmmState.powerOn);
+  document.getElementById('pwrOffBtn').classList.toggle('active', !dmmState.powerOn);
+
+  const diodeRow = document.getElementById('diodeDirRow');
+  diodeRow.style.display = dmmState.scenario === 'diode_test' ? 'flex' : 'none';
+  document.getElementById('diodeFwdBtn').classList.toggle('active', dmmState.diodeMode === 'fwd');
+  document.getElementById('diodeRevBtn').classList.toggle('active', dmmState.diodeMode === 'rev');
+  document.getElementById('diodeShortBtn').classList.toggle('active', dmmState.diodeMode === 'short');
+
+  // Fuse button & badge
+  const fuseBtn = document.getElementById('btnResetFuse');
+  const fuseBadge = document.getElementById('fuseBadge');
+  const spark = document.getElementById('fuseSpark');
+  if (dmmState.fuseBlown) {
+    fuseBtn.disabled = false;
+    fuseBtn.textContent = 'Atık Sigortayı Değiştir (Yenile)';
+    fuseBadge.textContent = 'SİGORTA: ATIK!';
+    fuseBadge.style.color = '#DC2626';
+    spark.classList.remove('hidden');
+  } else {
+    fuseBtn.disabled = true;
+    fuseBtn.textContent = 'Sigorta Sağlam (Yenilemeye Gerek Yok)';
+    fuseBadge.textContent = 'SİGORTA: SAĞLAM';
+    fuseBadge.style.color = '#16A34A';
+    spark.classList.add('hidden');
+  }
+
+  // Rotate dial
+  const angle = DIAL_ANGLES[dmmState.dial] || 0;
+  document.getElementById('dialKnob').style.transform = `rotate(${angle}deg)`;
+
+  // Move red plug & wires
+  const sc = SCENARIOS[dmmState.scenario];
+  const jPos = JACK_POS[dmmState.jack];
+  document.getElementById('redPlug').setAttribute('cx', jPos.x);
+  document.getElementById('redPlug').setAttribute('cy', jPos.y);
+
+  const rTip = dmmState.reversed ? sc.blackTip : sc.redTip;
+  const bTip = dmmState.reversed ? sc.redTip : sc.blackTip;
+
+  document.getElementById('redWire').setAttribute('d', `M ${jPos.x} ${jPos.y} C ${jPos.x} 428, 360 422, ${rTip.x} ${rTip.y}`);
+  document.getElementById('blackWire').setAttribute('d', `M 174 364 C 174 434, 340 434, ${bTip.x} ${bTip.y}`);
+
+  document.getElementById('redTip').setAttribute('transform', `translate(${rTip.x - 480}, ${rTip.y - 140})`);
+  document.getElementById('blackTip').setAttribute('transform', `translate(${bTip.x - 480}, ${bTip.y - 280})`);
+
+  document.getElementById('circuitTitle').textContent = sc.title;
+  document.getElementById('circuitSub').textContent = sc.sub;
+
+  drawCircuitSchematic();
+  computeDmmReading();
+}
+
+function computeDmmReading() {
+  const { scenario, dial, jack, reversed, powerOn, diodeMode, fuseBlown } = dmmState;
+  const sign = reversed ? '-' : '';
+  let main = '0.00 V';
+  let modeTag = dial;
+  let warnTag = '';
+  let sub = 'Otomatik Aralık';
+  let imp = '10 MΩ';
+  let safety = 'GÜVENLİ';
+  let safetyColor = 'var(--success)';
+  let bannerClass = 'ok';
+  let bTitle = 'Doğru Ölçüm';
+  let bDesc = '';
+
+  const isCurrentJack = (jack === 'MA' || jack === '10A');
+  const isCurrentDial = (dial === 'MA' || dial === '10A');
+
+  // 1. Fuse Blown or Short Circuit Check
+  if (fuseBlown && (jack === 'MA' || scenario === 'fuse_blow')) {
+    main = 'SİGORTA ATTI';
+    modeTag = 'ERR';
+    warnTag = 'FUSE!';
+    sub = 'mA Sigortası (400 mA) Açık';
+    imp = '~0.1 Ω (Kısa Devre)';
+    safety = 'TEHLİKE / ARIZA';
+    safetyColor = 'var(--danger)';
+    bannerClass = 'danger';
+    bTitle = 'Kısa Devre: mA Sigortası Attı!';
+    bDesc = 'Kırmızı prob mA soketindeyken gerilim kaynağına paralel dokunuldu. Ampermetrenin iç şönt direnci çok düşük olduğu için aşırı akım aktı ve koruma sigortası attı. Sigortayı yenileyip probu V/Ω soketine alın.';
+  } else if (isCurrentJack && !isCurrentDial) {
+    main = 'PROB HATASI';
+    warnTag = 'LEAD!';
+    sub = 'Kırmızı prob akım soketinde!';
+    imp = '~0.1 Ω';
+    safety = 'UYARI';
+    safetyColor = 'var(--danger)';
+    bannerClass = 'danger';
+    bTitle = 'Prob Soketi ile Döner Anahtar Uyumsuz!';
+    bDesc = `Döner anahtar ${dial} konumunda ama kırmızı prob ${jack} soketinde. Gerilim veya direnç ölçmeden önce probu V/Ω soketine takın.`;
+  } else if (!isCurrentJack && isCurrentDial) {
+    main = '0.00 mA';
+    warnTag = 'LEAD!';
+    sub = 'Prob V/Ω soketinde (Akım ölçmez)';
+    imp = '10 MΩ';
+    safety = 'UYARI';
+    safetyColor = 'var(--amber)';
+    bannerClass = 'warn';
+    bTitle = 'Akım Ölçümü İçin Probu Değiştirin';
+    bDesc = 'Döner anahtar akım modunda ancak kırmızı prob V/Ω soketinde. Akım ölçmek için kırmızı probu mA veya 10A soketine takın.';
+  } else if (scenario === 'v_led') {
+    if (dial === 'VDC') {
+      const val = powerOn ? '5.00 V' : '0.00 V';
+      main = powerOn ? `${sign}${val}` : '0.00 V';
+      sub = 'DC Voltmetre · 10 MΩ';
+      bTitle = reversed ? 'Ters Polarite Okuması (-5.00 V)' : 'Doğru DC Gerilim Ölçümü';
+      bDesc = reversed
+        ? 'Problar ters bağlandığı için DMM eksi (-) işaretli gerilim gösterir; cihaza zarar vermez.'
+        : 'Voltmetre V DC modunda ve paralel bağlı. Kaynak gerilimi 5.00 V olarak doğru okunuyor.';
+    } else if (dial === 'VAC') {
+      main = '0.00 V~';
+      sub = 'AC Kuplaj · DC bileşeni süzer';
+      bannerClass = 'warn';
+      bTitle = 'Yanlış Mod: DC Kaynakta V AC Seçili';
+      bDesc = 'V AC modu sadece alternatif bileşeni ölçer; saf 5 V DC kaynakta 0 V gösterir. V DC moduna geçin.';
+    } else if (dial === 'OHM') {
+      main = powerOn ? 'ERR / ENERJİ' : '220.0 Ω';
+      warnTag = powerOn ? 'VOLT!' : '';
+      bannerClass = powerOn ? 'danger' : 'ok';
+      safety = powerOn ? 'TEHLİKE' : 'GÜVENLİ';
+      safetyColor = powerOn ? 'var(--danger)' : 'var(--success)';
+      bTitle = powerOn ? 'Enerjili Devrede Ω Ölçülmez!' : 'Güç Kapalı · Direnç Okundu';
+      bDesc = powerOn ? 'Ω modunda ölçüm yapmadan önce devre gücünü kapatın.' : 'Devre enerjisiz olduğu için direnç değeri güvenle okundu.';
+    } else {
+      main = 'OL';
+      bannerClass = 'warn';
+      bTitle = 'Uygun Olmayan Mod';
+      bDesc = '5 V DC gerilim ölçmek için döner anahtarı V DC konumuna getirin.';
+    }
+  } else if (scenario === 'i_series') {
+    imp = jack === 'MA' ? '1.0 Ω (Şönt)' : '0.01 Ω (Şönt)';
+    if (dial === 'MA' && jack === 'MA') {
+      main = powerOn ? `${sign}13.6 mA` : '0.00 mA';
+      sub = 'Seri mA Ölçümü · (5V - 2V) / 220Ω';
+      bTitle = reversed ? 'Ters Akım Yönü (-13.6 mA)' : 'Doğru Seri Akım Ölçümü';
+      bDesc = 'Devre kesilerek ampermetre seri bağlandı. LED (2.0 V) ve 220 Ω üzerinden geçen 13.6 mA akım okunuyor.';
+    } else if (dial === '10A' && jack === '10A') {
+      main = powerOn ? `${sign}0.01 A` : '0.00 A';
+      sub = '10A Kademesi · Düşük Çözünürlük';
+      bannerClass = 'warn';
+      bTitle = '10A Kademesinde Düşük Çözünürlük';
+      bDesc = '13.6 mA gibi küçük akımlar için mA soketi ve mA kademesi daha hassas (3 haneli) okuma sağlar.';
+    } else {
+      main = '0.00 V';
+      bannerClass = 'warn';
+      bTitle = 'Seri Devrede Akım Modu Seçilmeli';
+      bDesc = 'Devreye seri bağlıyken akımı görmek için mA modunu ve mA soketini seçin.';
+    }
+  } else if (scenario === 'ohm_live') {
+    if (dial === 'OHM') {
+      if (powerOn) {
+        main = 'ERR / ENERJİ';
+        warnTag = 'VOLT!';
+        sub = 'Harici gerilim algılandı!';
+        imp = 'Koruma';
+        safety = 'HATALI ÖLÇÜM';
+        safetyColor = 'var(--danger)';
+        bannerClass = 'danger';
+        bTitle = 'Enerjili Devrede Ω Ölçme Hatası!';
+        bDesc = 'Devre gücü AÇIK iken Ω kademesi harici 5 V gerilim nedeniyle yanlış değer veya ERR gösterir. Sol panelden Güç Kaynağını KAPALI yapın.';
+      } else {
+        main = '220.0 Ω';
+        sub = 'Güç Kapalı · Test Akımı 0.5 mA';
+        imp = 'DMM Kaynaklı';
+        bTitle = 'Doğru Direnç Ölçümü (220.0 Ω)';
+        bDesc = 'Devre enerjisi kesildiği için multimetre kendi iç piliyle direnci hatasız olarak 220.0 Ω ölçtü.';
+      }
+    } else if (dial === 'VDC') {
+      main = powerOn ? `${sign}5.00 V` : '0.00 V';
+      bannerClass = 'warn';
+      bTitle = 'Direnç Ölçümü İçin Ω Moduna Geçin';
+      bDesc = 'Şu an gerilim ölçüyorsunuz. 220 Ω direnci ölçmek için gücü kapatıp Ω modunu seçin.';
+    } else {
+      main = 'OL';
+      bannerClass = 'warn';
+      bTitle = 'Ω Modunu Seçin';
+      bDesc = 'Direnç ölçümü için döner anahtarı Ω konumuna getirin.';
+    }
+  } else if (scenario === 'diode_test') {
+    if (dial === 'DIODE') {
+      if (powerOn) {
+        main = 'ERR / ENERJİ';
+        warnTag = 'VOLT!';
+        bannerClass = 'danger';
+        safety = 'UYARI';
+        safetyColor = 'var(--danger)';
+        bTitle = 'Diyot Testi Enerjisiz Yapılmalıdır';
+        bDesc = 'Diyot ve Buzzer testi için devre gücünü KAPALI konuma getirin.';
+      } else if (diodeMode === 'short') {
+        main = '0.00 V 🔊';
+        modeTag = 'BEEP';
+        sub = 'Süreklilik: Buzzer Ötüyor (<30 Ω)';
+        bTitle = 'Kısa Devre / Süreklilik Algılandı (Bip!)';
+        bDesc = 'İki nokta arasında iletim (kısa devre) olduğu için DMM sesli uyarı (buzzer) verir ve ~0.00 V gösterir.';
+      } else if ((diodeMode === 'fwd' && !reversed) || (diodeMode === 'rev' && reversed)) {
+        main = '0.68 V';
+        modeTag = 'DIODE';
+        sub = 'İleri Yön · Silisyum Eşik';
+        bTitle = 'İleri Yön (Doğru Polarma): 0.68 V';
+        bDesc = 'Kırmızı prob Anot (+), siyah prob Katot (-) ucunda. Silisyum PN ekleminin 0.68 V iletim gerilimi okundu.';
+      } else {
+        main = 'OL';
+        modeTag = 'DIODE';
+        sub = 'Ters Yön · İletim Yok (Açık)';
+        bTitle = 'Ters Yön (Ters Polarma): OL';
+        bDesc = 'Diyot ters polarlandığında akım geçirmez ve ekranda OL (Over Limit / Açık Devre) görünür. Bu sağlam diyot işaretidir.';
+      }
+    } else {
+      main = 'OL';
+      bannerClass = 'warn';
+      bTitle = 'Diyot / Buzzer Moduna Geçin';
+      bDesc = 'Diyot testi yapmak için döner anahtarı DİYOT konumuna alın.';
+    }
+  } else if (scenario === 'ac_mains') {
+    if (dial === 'VAC') {
+      main = powerOn ? '12.00 V~' : '0.00 V~';
+      modeTag = 'AC';
+      sub = '50 Hz True-RMS AC';
+      bTitle = 'Doğru AC Gerilim Ölçümü (12.00 V~)';
+      bDesc = 'V AC modunda 50 Hz alternatif gerilimin etkin (RMS) değeri 12.00 V olarak okunuyor.';
+    } else if (dial === 'VDC') {
+      main = '0.00 V';
+      modeTag = 'DC';
+      sub = 'Ortalama Değer = 0 V';
+      bannerClass = 'warn';
+      bTitle = 'AC Kaynakta V DC Seçili (0.00 V Okunur!)';
+      bDesc = 'Saf AC sinüs dalgasının DC ortalaması sıfırdır. V DC modunda 0.00 V görürsünüz; V AC moduna geçin.';
+    } else {
+      main = 'ERR';
+      bannerClass = 'danger';
+      safety = 'TEHLİKE';
+      safetyColor = 'var(--danger)';
+      bTitle = 'AC Kaynakta Yanlış Mod!';
+      bDesc = 'AC gerilim ölçerken yalnızca V AC modunu kullanın.';
+    }
+  }
+
+  document.getElementById('lcdMain').textContent = main;
+  document.getElementById('lcdModeTag').textContent = modeTag;
+  document.getElementById('lcdWarnTag').textContent = warnTag;
+  document.getElementById('lcdSub').textContent = sub;
+
+  document.getElementById('metImpedance').textContent = imp;
+  document.getElementById('metConn').textContent = SCENARIOS[scenario].conn;
+  const sEl = document.getElementById('metSafety');
+  sEl.textContent = safety;
+  sEl.style.color = safetyColor;
+
+  const banner = document.getElementById('dmmBanner');
+  banner.className = 'status-banner ' + bannerClass;
+  document.getElementById('dmmBannerTitle').textContent = bTitle;
+  document.getElementById('dmmBannerDesc').textContent = bDesc;
+}
+
+function drawCircuitSchematic() {
+  const g = document.getElementById('circuitGroup');
+  const { scenario, powerOn, diodeMode } = dmmState;
+  const activeFlow = powerOn && !dmmState.fuseBlown && (scenario === 'v_led' || scenario === 'i_series');
+  const flowCls = activeFlow ? 'current-flow' : '';
+
+  if (scenario === 'v_led' || scenario === 'fuse_blow' || scenario === 'ohm_live') {
+    const ledLit = powerOn && !dmmState.fuseBlown;
+    g.innerHTML = `
+      <!-- Loop Wires -->
+      <path d="M 380 120 L 720 120 L 720 310 L 380 310 Z" fill="none" stroke="#334155" stroke-width="3"/>
+      <path d="M 380 120 L 720 120 L 720 310 L 380 310 Z" fill="none" stroke="${ledLit ? '#0EA5E9' : 'none'}" stroke-width="2.5" class="${flowCls}"/>
+
+      <!-- Voltage Source 5V -->
+      <circle cx="380" cy="215" r="26" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="2.5"/>
+      <text x="380" y="211" text-anchor="middle" fill="#1E3A5F" font-size="13" font-weight="800" font-family="monospace">${powerOn ? '5 V' : '0 V'}</text>
+      <text x="380" y="226" text-anchor="middle" fill="#64748B" font-size="10" font-weight="700">${powerOn ? 'AÇIK' : 'KAPALI'}</text>
+      <text x="346" y="185" fill="#DC2626" font-size="13" font-weight="800">+</text>
+      <text x="346" y="252" fill="#334155" font-size="14" font-weight="800">−</text>
+
+      <!-- Resistor 220 Ohm -->
+      <rect x="530" y="106" width="84" height="28" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+      <text x="572" y="124" text-anchor="middle" fill="#92400E" font-size="12" font-weight="800" font-family="monospace">220 Ω</text>
+
+      <!-- LED on right branch -->
+      <circle cx="720" cy="215" r="24" fill="${ledLit ? '#FEE2E2' : '#F1F5F9'}" stroke="${ledLit ? '#DC2626' : '#94A3B8'}" stroke-width="2"/>
+      <polygon points="708,205 732,205 720,227" fill="${ledLit ? '#EF4444' : '#94A3B8'}"/>
+      <line x1="708" y1="227" x2="732" y2="227" stroke="#334155" stroke-width="2.5"/>
+      <text x="676" y="219" text-anchor="end" fill="#334155" font-size="11.5" font-weight="700">LED</text>
+      ${ledLit ? '<circle cx="720" cy="215" r="30" fill="none" stroke="#FCA5A5" stroke-width="2" stroke-dasharray="4 3"/>' : ''}
+    `;
+  } else if (scenario === 'i_series') {
+    const ledLit = powerOn && (dmmState.dial === 'MA' || dmmState.dial === '10A') && (dmmState.jack === 'MA' || dmmState.jack === '10A');
+    g.innerHTML = `
+      <!-- Open Loop for Series Ammeter -->
+      <path d="M 380 120 L 525 120 M 635 120 L 720 120 L 720 310 L 380 310 L 380 120" fill="none" stroke="#334155" stroke-width="3"/>
+      <path d="M 380 120 L 525 120 M 635 120 L 720 120 L 720 310 L 380 310 L 380 120" fill="none" stroke="${ledLit ? '#0EA5E9' : 'none'}" stroke-width="2.5" class="${ledLit ? 'current-flow' : ''}"/>
+      <text x="580" y="102" text-anchor="middle" fill="#D97706" font-size="11" font-weight="800">DEVRE KESİK (SERİ HAT)</text>
+
+      <!-- Source -->
+      <circle cx="380" cy="215" r="26" fill="#EFF6FF" stroke="#1E3A5F" stroke-width="2.5"/>
+      <text x="380" y="211" text-anchor="middle" fill="#1E3A5F" font-size="13" font-weight="800" font-family="monospace">${powerOn ? '5 V' : '0 V'}</text>
+      <text x="380" y="226" text-anchor="middle" fill="#64748B" font-size="10" font-weight="700">${powerOn ? 'AÇIK' : 'KAPALI'}</text>
+
+      <!-- Resistor on bottom -->
+      <rect x="510" y="296" width="84" height="28" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+      <text x="552" y="314" text-anchor="middle" fill="#92400E" font-size="12" font-weight="800" font-family="monospace">220 Ω</text>
+
+      <!-- LED -->
+      <circle cx="720" cy="215" r="24" fill="${ledLit ? '#FEE2E2' : '#F1F5F9'}" stroke="${ledLit ? '#DC2626' : '#94A3B8'}" stroke-width="2"/>
+      <polygon points="708,205 732,205 720,227" fill="${ledLit ? '#EF4444' : '#94A3B8'}"/>
+      <line x1="708" y1="227" x2="732" y2="227" stroke="#334155" stroke-width="2.5"/>
+      <text x="676" y="219" text-anchor="end" fill="#334155" font-size="11.5" font-weight="700">LED</text>
+    `;
+  } else if (scenario === 'diode_test') {
+    const isShort = diodeMode === 'short';
+    const isFwd = diodeMode === 'fwd';
+    g.innerHTML = `
+      <line x1="440" y1="205" x2="720" y2="205" stroke="#334155" stroke-width="3"/>
+      ${isShort
+        ? `<rect x="545" y="191" width="80" height="28" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+           <text x="585" y="209" text-anchor="middle" fill="#166534" font-size="11.5" font-weight="800">KISA DEVRE</text>`
+        : isFwd
+          ? `<polygon points="565,183 565,227 605,205" fill="#1E3A5F"/>
+             <line x1="605" y1="183" x2="605" y2="227" stroke="#1E3A5F" stroke-width="4"/>
+             <text x="585" y="170" text-anchor="middle" fill="#1E3A5F" font-size="12" font-weight="800">1N4007 (Anot → Katot)</text>`
+          : `<polygon points="605,183 605,227 565,205" fill="#1E3A5F"/>
+             <line x1="565" y1="183" x2="565" y2="227" stroke="#1E3A5F" stroke-width="4"/>
+             <text x="585" y="170" text-anchor="middle" fill="#DC2626" font-size="12" font-weight="800">1N4007 (Ters Yön)</text>`
+      }
+      <text x="485" y="245" text-anchor="middle" fill="#64748B" font-size="11" font-weight="700">Sol Uç</text>
+      <text x="685" y="245" text-anchor="middle" fill="#64748B" font-size="11" font-weight="700">Sağ Uç</text>
+    `;
+  } else if (scenario === 'ac_mains') {
+    g.innerHTML = `
+      <path d="M 380 120 L 660 120 L 660 310 L 380 310 Z" fill="none" stroke="#334155" stroke-width="3"/>
+      <circle cx="380" cy="215" r="28" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+      <path d="M 366 215 Q 373 202, 380 215 T 394 215" fill="none" stroke="#92400E" stroke-width="2.5"/>
+      <text x="380" y="262" text-anchor="middle" fill="#92400E" font-size="12" font-weight="800">${powerOn ? '12 V AC (50 Hz)' : '0 V AC'}</text>
+      <rect x="618" y="175" width="84" height="80" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <text x="660" y="219" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">Yük (R)</text>
+    `;
+  }
+}
+
+// ================= RESISTOR DECODER =================
+const COLORS = [
+  { name: 'Siyah', hex: '#111827', text: '#fff', digit: 0, mult: 1, tol: null },
+  { name: 'Kahve', hex: '#78350F', text: '#fff', digit: 1, mult: 10, tol: 1 },
+  { name: 'Kırmızı', hex: '#DC2626', text: '#fff', digit: 2, mult: 100, tol: 2 },
+  { name: 'Turuncu', hex: '#EA580C', text: '#fff', digit: 3, mult: 1000, tol: null },
+  { name: 'Sarı', hex: '#EAB308', text: '#111', digit: 4, mult: 10000, tol: null },
+  { name: 'Yeşil', hex: '#16A34A', text: '#fff', digit: 5, mult: 100000, tol: 0.5 },
+  { name: 'Mavi', hex: '#2563EB', text: '#fff', digit: 6, mult: 1000000, tol: 0.25 },
+  { name: 'Mor', hex: '#7C3AED', text: '#fff', digit: 7, mult: 10000000, tol: 0.1 },
+  { name: 'Gri', hex: '#64748B', text: '#fff', digit: 8, mult: null, tol: 0.05 },
+  { name: 'Beyaz', hex: '#F8FAFC', text: '#111', digit: 9, mult: null, tol: null },
+  { name: 'Altın', hex: '#D97706', text: '#fff', digit: null, mult: 0.1, tol: 5 },
+  { name: 'Gümüş', hex: '#CBD5E1', text: '#111', digit: null, mult: 0.01, tol: 10 }
+];
+
+const E12_BASE = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+
+const resState = {
+  bandsCount: 4,
+  bands: [2, 2, 1, 10] // Red, Red, Brown, Gold -> 220 Ohm +-5%
+};
+
+function setBandCount(cnt) {
+  resState.bandsCount = cnt;
+  if (cnt === 4 && resState.bands.length === 5) {
+    resState.bands = [resState.bands[0], resState.bands[1], resState.bands[3], resState.bands[4]];
+  } else if (cnt === 5 && resState.bands.length === 4) {
+    resState.bands = [resState.bands[0], resState.bands[1], 0, resState.bands[2], resState.bands[3]];
+  }
+  document.getElementById('btn4Band').classList.toggle('active', cnt === 4);
+  document.getElementById('btn5Band').classList.toggle('active', cnt === 5);
+  renderBandPickers();
+  updateResistor();
+}
+
+function applyResPreset(cnt, arr) {
+  resState.bandsCount = cnt;
+  resState.bands = [...arr];
+  document.getElementById('btn4Band').classList.toggle('active', cnt === 4);
+  document.getElementById('btn5Band').classList.toggle('active', cnt === 5);
+  renderBandPickers();
+  updateResistor();
+}
+
+function renderBandPickers() {
+  const container = document.getElementById('bandPickers');
+  const cnt = resState.bandsCount;
+  const defs = cnt === 4
+    ? [
+        { title: '1. Bant (1. Basamak)', indices: [1,2,3,4,5,6,7,8,9] },
+        { title: '2. Bant (2. Basamak)', indices: [0,1,2,3,4,5,6,7,8,9] },
+        { title: '3. Bant (Çarpan)', indices: [0,1,2,3,4,5,6,7,10,11] },
+        { title: '4. Bant (Tolerans)', indices: [1,2,5,6,7,8,10,11] }
+      ]
+    : [
+        { title: '1. Bant (1. Basamak)', indices: [1,2,3,4,5,6,7,8,9] },
+        { title: '2. Bant (2. Basamak)', indices: [0,1,2,3,4,5,6,7,8,9] },
+        { title: '3. Bant (3. Basamak)', indices: [0,1,2,3,4,5,6,7,8,9] },
+        { title: '4. Bant (Çarpan)', indices: [0,1,2,3,4,5,6,7,10,11] },
+        { title: '5. Bant (Tolerans)', indices: [1,2,5,6,7,8,10,11] }
+      ];
+
+  container.innerHTML = defs.map((d, bIdx) => {
+    const sel = resState.bands[bIdx];
+    const swatches = d.indices.map(ci => {
+      const c = COLORS[ci];
+      return `<button class="swatch ${ci === sel ? 'active' : ''}" style="background:${c.hex};" title="${c.name}" onclick="pickBand(${bIdx}, ${ci})"></button>`;
+    }).join('');
+    return `
+      <div class="band-group">
+        <div class="band-label"><span>${d.title}</span><span style="color:var(--amber);">${COLORS[sel].name}</span></div>
+        <div class="swatch-row">${swatches}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function pickBand(bIdx, colorIdx) {
+  resState.bands[bIdx] = colorIdx;
+  renderBandPickers();
+  updateResistor();
+}
+
+function formatOhm(val) {
+  if (val >= 1e6) return (val / 1e6).toFixed(2).replace(/\.00$/, '') + ' MΩ';
+  if (val >= 1e3) return (val / 1e3).toFixed(2).replace(/\.00$/, '') + ' kΩ';
+  if (val < 10) return val.toFixed(2).replace(/\.?0+$/, '') + ' Ω';
+  return val.toFixed(1).replace(/\.0$/, '') + ' Ω';
+}
+
+function findNearestE12(ohms) {
+  if (ohms <= 0) return { val: 0, diffPct: 0 };
+  let best = 10, bestDiff = Infinity;
+  for (let exp = -1; exp <= 6; exp++) {
+    const pow = Math.pow(10, exp);
+    for (const base of E12_BASE) {
+      const cand = base * pow;
+      const diff = Math.abs(cand - ohms);
+      if (diff < bestDiff) { bestDiff = diff; best = cand; }
+    }
+  }
+  const diffPct = ((best - ohms) / ohms) * 100;
+  return { val: best, diffPct };
+}
+
+function updateResistor() {
+  const cnt = resState.bandsCount;
+  const b = resState.bands;
+  const digits = cnt === 4
+    ? COLORS[b[0]].digit * 10 + COLORS[b[1]].digit
+    : COLORS[b[0]].digit * 100 + COLORS[b[1]].digit * 10 + COLORS[b[2]].digit;
+  const mult = COLORS[b[cnt === 4 ? 2 : 3]].mult;
+  const tol = COLORS[b[cnt === 4 ? 3 : 4]].tol || 5;
+
+  const nominal = digits * mult;
+  const rMin = nominal * (1 - tol / 100);
+  const rMax = nominal * (1 + tol / 100);
+  const e12 = findNearestE12(nominal);
+
+  document.getElementById('resBadge').textContent = `${formatOhm(nominal)} ±${tol}%`;
+  document.getElementById('resNominal').textContent = formatOhm(nominal);
+  document.getElementById('resRange').textContent = `${formatOhm(rMin)} – ${formatOhm(rMax)}`;
+  document.getElementById('resE12').textContent = `${formatOhm(e12.val)} (${e12.diffPct >= 0 ? '+' : ''}${e12.diffPct.toFixed(1)}%)`;
+
+  // Body color (beige for 4-band, light blue for 5-band)
+  document.getElementById('resBodyShape').setAttribute('fill', cnt === 4 ? '#F3E5AB' : '#BFDBFE');
+
+  const xPositions = cnt === 4 ? [225, 290, 355, 505] : [220, 275, 330, 385, 505];
+  const titles = cnt === 4
+    ? ['1. Basamak', '2. Basamak', 'Çarpan', 'Tolerans']
+    : ['1. Basamak', '2. Basamak', '3. Basamak', 'Çarpan', 'Tolerans'];
+
+  const bandsG = document.getElementById('resBandsGroup');
+  const labelsG = document.getElementById('resLabelsGroup');
+  bandsG.innerHTML = '';
+  labelsG.innerHTML = '';
+
+  xPositions.forEach((x, idx) => {
+    const c = COLORS[b[idx]];
+    const isEdge = (x < 240 || x > 500);
+    const yTop = isEdge ? 76 : 82;
+    const h = isEdge ? 88 : 76;
+    bandsG.innerHTML += `<rect x="${x}" y="${yTop}" width="22" height="${h}" fill="${c.hex}" stroke="rgba(15,23,42,0.22)" stroke-width="1"/>`;
+
+    // Alternate label top/bottom to guarantee zero overlaps
+    const topSide = idx % 2 === 0;
+    const ly = topSide ? 36 : 212;
+    const lineY1 = topSide ? yTop : yTop + h;
+    const lineY2 = topSide ? 46 : 196;
+    labelsG.innerHTML += `
+      <line x1="${x + 11}" y1="${lineY1}" x2="${x + 11}" y2="${lineY2}" stroke="#64748B" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <text x="${x + 11}" y="${ly}" text-anchor="middle" fill="#1E3A5F" font-size="11" font-weight="700">${titles[idx]}</text>
+      <text x="${x + 11}" y="${ly + 14}" text-anchor="middle" fill="#D97706" font-size="11" font-weight="800">${c.name}</text>
+    `;
+  });
+
+  // Tolerance range bar SVG
+  const tolSvg = document.getElementById('tolBarSvg');
+  tolSvg.innerHTML = `
+    <line x1="60" y1="45" x2="680" y2="45" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>
+    <rect x="200" y="38" width="340" height="14" rx="7" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+    <circle cx="200" cy="45" r="7" fill="#16A34A"/>
+    <circle cx="370" cy="45" r="8" fill="#1E3A5F"/>
+    <circle cx="540" cy="45" r="7" fill="#16A34A"/>
+    <text x="200" y="22" text-anchor="middle" fill="#166534" font-size="12" font-weight="700" font-family="monospace">Min: ${formatOhm(rMin)}</text>
+    <text x="370" y="22" text-anchor="middle" fill="#1E3A5F" font-size="13" font-weight="800" font-family="monospace">Nominal: ${formatOhm(nominal)}</text>
+    <text x="540" y="22" text-anchor="middle" fill="#166534" font-size="12" font-weight="700" font-family="monospace">Max: ${formatOhm(rMax)}</text>
+    <text x="370" y="76" text-anchor="middle" fill="#64748B" font-size="11.5" font-weight="600">Tolerans Bandı: ±%${tol} (${formatOhm(nominal * tol / 100)} sapma payı)</text>
+  `;
+}
+
+// Init
+renderBandPickers();
+updateResistor();
+selectScenario('v_led');
+</script>
+</body>
+</html>

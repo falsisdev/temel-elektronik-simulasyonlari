@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NE555 PWM Üreteci ve DC Motor Hız Kontrolü | Elektronik Simülasyonları</title>
+<style>
+  :root {
+    --cobalt: #1E3A5F;
+    --cobalt-dark: #142842;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --cyan: #0EA5E9;
+    --cyan-soft: #E0F2FE;
+    --slate: #334155;
+    --slate-light: #64748B;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --success: #16A34A;
+    --success-soft: #DCFCE7;
+    --danger: #DC2626;
+    --danger-soft: #FEE2E2;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--slate); line-height: 1.45; }
+  header {
+    background: linear-gradient(135deg, var(--cobalt) 0%, var(--cobalt-dark) 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 3px solid var(--amber);
+    box-shadow: 0 2px 10px rgba(30,58,95,0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    background: var(--amber);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 12.5px; color: #CBD5E1; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.24); }
+  .btn-reset { background: var(--amber); border-color: var(--amber); }
+
+  main {
+    max-width: 1400px;
+    margin: 18px auto;
+    padding: 0 16px 24px;
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s ease;
+  }
+  .card:hover { box-shadow: 0 8px 22px rgba(15,23,42,0.07); }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cobalt);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 11px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .control-group { margin-bottom: 12px; }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .control-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--cobalt);
+    background: var(--cyan-soft);
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 12px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--cobalt); cursor: pointer; }
+
+  .chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .chip {
+    border: 1.5px solid var(--border);
+    background: #F8FAFC;
+    border-radius: 7px;
+    padding: 7px 4px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chip.active { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+
+  .duty-bar-wrap {
+    background: #E2E8F0;
+    height: 14px;
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 6px 0 4px;
+  }
+  .duty-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cobalt), var(--amber));
+    border-radius: 99px;
+    transition: width 0.18s ease;
+  }
+
+  .sch-wrap {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .scope-box {
+    background: #0B1220;
+    border: 2px solid #1E293B;
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 12px;
+  }
+  .scope-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    color: #E2E8F0;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .scope-legend {
+    display: flex;
+    gap: 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 880px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+  .metric-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .metric-title { font-size: 10.5px; color: var(--slate-light); font-weight: 700; text-transform: uppercase; }
+  .metric-num { font-family: var(--mono); font-size: 16.5px; font-weight: 800; color: var(--cobalt); margin: 2px 0; }
+  .metric-sub { font-size: 10.5px; color: var(--slate-light); font-family: var(--mono); }
+
+  .formula-box {
+    background: #F8FAFC;
+    border-left: 3px solid var(--amber);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .formula-box code { font-family: var(--mono); font-weight: 700; color: var(--cobalt); }
+
+  .alert-banner {
+    margin-top: 11px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: var(--cyan-soft);
+    border: 1px solid #7DD3FC;
+    color: #075985;
+  }
+
+  @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  main { animation: fadeSlideIn 0.4s ease-out both; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="badge">Simülatör 10</span>
+    <div>
+      <h1>NE555 PWM Üreteci, Görev Döngüsü (D) &amp; DC Motor Hız Kontrolü</h1>
+      <p>Mikrodenetleyicisiz 1N4148 yönlendirme diyotlu astable PWM devresi ve kondansatör şarj/deşarj dalgası</p>
+    </div>
+  </div>
+  <div class="presets">
+    <button class="btn" onclick="applyPreset(15, 50, 100, 12)">Yavaş (%15)</button>
+    <button class="btn" onclick="applyPreset(50, 50, 100, 12)">Orta (%50)</button>
+    <button class="btn" onclick="applyPreset(88, 50, 100, 12)">Tam Hız (%88)</button>
+    <button class="btn btn-reset" onclick="applyPreset(60, 50, 100, 12)">Sıfırla</button>
+  </div>
+</header>
+
+<main>
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">1. Potansiyometre &amp; Zamanlama</div>
+
+      <div class="control-group">
+        <div class="control-header"><span>Potansiyometre Konumu (α)</span><span class="control-val" id="alpha-val">%60</span></div>
+        <input type="range" id="alpha-slider" min="5" max="95" step="1" value="60" oninput="update()">
+        <div class="duty-bar-wrap"><div class="duty-bar-fill" id="duty-bar" style="width:60%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--slate-light);">
+          <span>Düşük Hız (%5)</span>
+          <span>Yüksek Hız (%95)</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header"><span>Potansiyometre Değeri (R_pot)</span><span class="control-val" id="rpot-val">50 kΩ</span></div>
+        <input type="range" id="rpot-slider" min="10" max="100" step="5" value="50" oninput="update()">
+      </div>
+
+      <div class="control-header"><span>Zamanlama Kondansatörü (C)</span><span class="control-val" id="cap-val">100 nF</span></div>
+      <div class="chip-row" id="cap-chips">
+        <button class="chip" data-c="10" onclick="setCap(10)">10 nF</button>
+        <button class="chip active" data-c="100" onclick="setCap(100)">100 nF</button>
+        <button class="chip" data-c="1000" onclick="setCap(1000)">1 µF</button>
+        <button class="chip" data-c="10000" onclick="setCap(10000)">10 µF</button>
+      </div>
+
+      <div class="control-group" style="margin-bottom:0;">
+        <div class="control-header"><span>Besleme Gerilimi (V_CC)</span><span class="control-val" id="vcc-val">12.0 V</span></div>
+        <input type="range" id="vcc-slider" min="5" max="12" step="0.5" value="12" oninput="update()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. NE555 PWM Formülleri</div>
+      <div class="formula-box">
+        <div><code>t_ON  = 0.693 · (R_1 + α·R_pot) · C</code></div>
+        <div><code>t_OFF = 0.693 · (R_1 + (1-α)·R_pot) · C</code></div>
+        <div><code>f = 1 / (t_ON + t_OFF)</code></div>
+        <div><code>D = t_ON / (t_ON + t_OFF)</code></div>
+        <div><code>V_ort = D · V_CC</code></div>
+        <div style="margin-top:5px;color:var(--slate-light);">
+          1N4148 yönlendirme diyotları şarj ve deşarj yollarını birbirinden ayırarak frekansı neredeyse sabit tutarken görev döngüsünü (%5–%95) değiştirir.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">
+        <span>Senkronize Devre Şeması (NE555 + MOSFET + DC Motor)</span>
+        <span class="control-val" id="rpm-badge">~1800 RPM</span>
+      </div>
+
+      <div class="sch-wrap">
+        <svg id="pwm-circuit-svg" viewBox="0 0 760 270" width="100%" height="auto" aria-label="NE555 PWM Motor Devresi">
+          <!-- V_CC Top Rail -->
+          <line x1="60" y1="24" x2="670" y2="24" stroke="#1E3A5F" stroke-width="2.8"/>
+          <text x="365" y="15" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" font-weight="800" fill="#1E3A5F" id="svg-vcc">+12.0 V (V_CC)</text>
+
+          <!-- R1 limiting resistor -->
+          <line x1="90" y1="24" x2="90" y2="48" stroke="#1E3A5F" stroke-width="2"/>
+          <rect x="74" y="48" width="32" height="44" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+          <text x="90" y="74" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#92400E">1kΩ</text>
+          <line x1="90" y1="92" x2="90" y2="128" stroke="#1E3A5F" stroke-width="2"/>
+
+          <!-- Steering Diodes & Potentiometer -->
+          <rect x="40" y="114" width="142" height="84" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+          <text x="111" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748B">1N4148 + R_pot</text>
+          <!-- Pot bar -->
+          <rect x="58" y="144" width="106" height="12" rx="4" fill="#E2E8F0" stroke="#1E3A5F" stroke-width="1.5"/>
+          <rect id="pot-fill" x="58" y="144" width="64" height="12" rx="4" fill="#D97706"/>
+          <circle id="pot-wiper" cx="122" cy="150" r="7" fill="#1E3A5F" stroke="#fff" stroke-width="2"/>
+          <text x="111" y="182" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="800" fill="#1E3A5F" id="svg-pot-txt">α = 60% (50kΩ)</text>
+
+          <!-- Timing Cap C -->
+          <line x1="90" y1="198" x2="90" y2="216" stroke="#1E3A5F" stroke-width="2"/>
+          <line x1="74" y1="216" x2="106" y2="216" stroke="#1E3A5F" stroke-width="3"/>
+          <line x1="74" y1="226" x2="106" y2="226" stroke="#1E3A5F" stroke-width="3"/>
+          <line x1="90" y1="226" x2="90" y2="246" stroke="#1E3A5F" stroke-width="2"/>
+          <text x="118" y="226" font-family="ui-monospace,monospace" font-size="11" font-weight="800" fill="#0369A1" id="svg-cap-txt">C = 100 nF</text>
+
+          <!-- Connection to NE555 -->
+          <line x1="182" y1="150" x2="250" y2="150" stroke="#1E3A5F" stroke-width="2.2"/>
+          <text x="216" y="142" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#64748B">TRIG/THR</text>
+
+          <!-- NE555 IC Block -->
+          <rect x="250" y="64" width="136" height="148" rx="10" fill="#1E3A5F" stroke="#0F172A" stroke-width="2"/>
+          <text x="318" y="92" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" font-weight="800" fill="#FFFFFF">NE555</text>
+          <text x="318" y="110" text-anchor="middle" font-size="10.5" fill="#CBD5E1">PWM Zamanlayıcı</text>
+          <rect x="266" y="124" width="104" height="32" rx="6" fill="#0F172A"/>
+          <text x="318" y="145" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12.5" font-weight="800" fill="#FBBF24" id="svg-duty-ic">D = 60%</text>
+          <text x="260" y="185" font-family="ui-monospace,monospace" font-size="10" fill="#94A3B8">Pin 2,6</text>
+          <text x="376" y="140" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#38BDF8">Pin 3</text>
+
+          <!-- VCC & GND pins of NE555 -->
+          <line x1="318" y1="24" x2="318" y2="64" stroke="#1E3A5F" stroke-width="2.2"/>
+          <line x1="318" y1="212" x2="318" y2="246" stroke="#1E3A5F" stroke-width="2.2"/>
+
+          <!-- Pin 3 Output to MOSFET Driver -->
+          <line x1="386" y1="140" x2="475" y2="140" stroke="#0EA5E9" stroke-width="2.6"/>
+          <text x="430" y="130" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800" fill="#0369A1">PWM Çıkış</text>
+
+          <!-- MOSFET / BJT Driver Box -->
+          <rect x="475" y="114" width="84" height="54" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+          <text x="517" y="136" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11.5" font-weight="800" fill="#1E3A5F">MOSFET</text>
+          <text x="517" y="153" text-anchor="middle" font-size="10" font-weight="700" fill="#0369A1">Anahtarlama</text>
+          <line x1="517" y1="168" x2="517" y2="246" stroke="#1E3A5F" stroke-width="2.2"/>
+
+          <!-- Motor & Flyback Branch -->
+          <line x1="517" y1="114" x2="517" y2="86" stroke="#1E3A5F" stroke-width="2.2"/>
+          <line x1="517" y1="86" x2="625" y2="86" stroke="#1E3A5F" stroke-width="2.2"/>
+          <line x1="625" y1="24" x2="625" y2="48" stroke="#1E3A5F" stroke-width="2.2"/>
+
+          <!-- DC Motor -->
+          <circle cx="625" cy="74" r="28" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2.4"/>
+          <g id="motor-rotor">
+            <line x1="625" y1="52" x2="625" y2="96" stroke="#1E3A5F" stroke-width="3.2" stroke-linecap="round"/>
+            <line x1="603" y1="74" x2="647" y2="74" stroke="#D97706" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="625" cy="74" r="5" fill="#1E3A5F"/>
+          </g>
+          <text x="625" y="118" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11.5" font-weight="800" fill="#1E3A5F" id="svg-vavg">V_ort = 7.2 V</text>
+
+          <!-- 1N4007 Flyback beside motor -->
+          <line x1="625" y1="36" x2="695" y2="36" stroke="#16A34A" stroke-width="1.8"/>
+          <line x1="695" y1="36" x2="695" y2="86" stroke="#16A34A" stroke-width="1.8"/>
+          <line x1="695" y1="86" x2="653" y2="86" stroke="#16A34A" stroke-width="1.8"/>
+          <polygon points="687,68 703,68 695,52" fill="#16A34A"/>
+          <line x1="687" y1="52" x2="703" y2="52" stroke="#166534" stroke-width="2"/>
+          <text x="695" y="103" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#166534">1N4007</text>
+
+          <!-- Ground Bus -->
+          <line x1="70" y1="246" x2="540" y2="246" stroke="#1E3A5F" stroke-width="2.5"/>
+          <text x="565" y="250" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#64748B">GND (0 V)</text>
+        </svg>
+      </div>
+
+      <!-- Dual Oscilloscope: V_out (PWM) + V_C (Capacitor) -->
+      <div class="scope-box">
+        <div class="scope-header">
+          <span>Osiloskop: PWM Çıkışı (V_out) &amp; Kondansatör Gerilimi (V_C)</span>
+          <div class="scope-legend">
+            <span style="color:#38BDF8;">━ V_out (Pin 3 PWM)</span>
+            <span style="color:#FBBF24;">━ V_C (1/3 – 2/3 V_CC)</span>
+          </div>
+        </div>
+        <svg id="pwm-scope-svg" viewBox="0 0 740 205" width="100%" height="auto" aria-label="NE555 PWM Osiloskopu">
+          <g stroke="#1E293B" stroke-width="1">
+            <line x1="62" y1="22" x2="725" y2="22"/>
+            <line x1="62" y1="62" x2="725" y2="62"/>
+            <line x1="62" y1="102" x2="725" y2="102"/>
+            <line x1="62" y1="142" x2="725" y2="142"/>
+            <line x1="62" y1="180" x2="725" y2="180"/>
+            <line x1="228" y1="18" x2="228" y2="185"/>
+            <line x1="394" y1="18" x2="394" y2="185"/>
+            <line x1="560" y1="18" x2="560" y2="185"/>
+          </g>
+
+          <!-- 2/3 V_CC and 1/3 V_CC threshold lines -->
+          <line x1="62" y1="75" x2="725" y2="75" stroke="#FBBF24" stroke-width="1" stroke-dasharray="5 4" opacity="0.65"/>
+          <line x1="62" y1="128" x2="725" y2="128" stroke="#FBBF24" stroke-width="1" stroke-dasharray="5 4" opacity="0.65"/>
+
+          <text x="56" y="27" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#94A3B8" id="sc-vcc">12V</text>
+          <text x="56" y="79" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#FBBF24">2/3</text>
+          <text x="56" y="132" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#FBBF24">1/3</text>
+          <text x="56" y="183" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#94A3B8">0V</text>
+
+          <!-- V_out average dashed line -->
+          <line id="vavg-line" x1="62" y1="86" x2="725" y2="86" stroke="#34D399" stroke-width="1.3" stroke-dasharray="4 4"/>
+          <text id="vavg-scope-lbl" x="720" y="81" text-anchor="end" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#34D399">V_ort = 7.2 V</text>
+
+          <!-- Waveforms -->
+          <path id="pwm-wave" d="" fill="none" stroke="#38BDF8" stroke-width="2.6" stroke-linejoin="round"/>
+          <path id="vc-wave" d="" fill="none" stroke="#FBBF24" stroke-width="2.4" stroke-linejoin="round"/>
+
+          <text x="394" y="199" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" fill="#94A3B8" id="sc-period-lbl">3 Periyot Görünümü (T = 3.47 ms)</text>
+        </svg>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-title">Yüksek Süre (t_ON)</div>
+          <div class="metric-num" id="m-ton">2.15 ms</div>
+          <div class="metric-sub" id="m-rc">R_şarj = 31 kΩ</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">Düşük Süre (t_OFF)</div>
+          <div class="metric-num" id="m-toff">1.45 ms</div>
+          <div class="metric-sub" id="m-rd">R_deşarj = 21 kΩ</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">Frekans (f)</div>
+          <div class="metric-num" id="m-freq">277 Hz</div>
+          <div class="metric-sub" id="m-period">T = 3.60 ms</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">Görev Döngüsü (D)</div>
+          <div class="metric-num" id="m-duty">%59.6</div>
+          <div class="metric-sub">t_ON / T</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title">Ortalama Gerilim</div>
+          <div class="metric-num" id="m-vavg">7.15 V</div>
+          <div class="metric-sub" id="m-vcc-sub">V_CC = 12.0 V</div>
+        </div>
+      </div>
+
+      <div class="alert-banner" id="pwm-banner">
+        DC motor ortalama 7.15 V ile sürülüyor. Frekans 277 Hz olduğu için motor mekanik ataleti sayesinde akımı yumuşatarak sarsıntısız döner.
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+let state = {
+  capNf: 100,
+  duty: 0.6,
+  rotorAngle: 0
+};
+
+function setCap(nf) {
+  state.capNf = nf;
+  document.querySelectorAll('#cap-chips .chip').forEach(c => c.classList.toggle('active', parseInt(c.dataset.c, 10) === nf));
+  document.getElementById('cap-val').textContent = nf >= 1000 ? (nf / 1000) + ' µF' : nf + ' nF';
+  update();
+}
+
+function applyPreset(alpha, rpot, capNf, vcc) {
+  document.getElementById('alpha-slider').value = alpha;
+  document.getElementById('rpot-slider').value = rpot;
+  document.getElementById('vcc-slider').value = vcc;
+  setCap(capNf);
+}
+
+function fmtTime(sec) {
+  if (sec >= 1) return sec.toFixed(2) + ' s';
+  if (sec >= 1e-3) return (sec * 1e3).toFixed(2) + ' ms';
+  return (sec * 1e6).toFixed(1) + ' µs';
+}
+
+function fmtFreq(hz) {
+  if (hz >= 1000) return (hz / 1000).toFixed(2) + ' kHz';
+  return hz.toFixed(1) + ' Hz';
+}
+
+function update() {
+  const alphaPct = parseFloat(document.getElementById('alpha-slider').value);
+  const alpha = alphaPct / 100;
+  const rpotK = parseFloat(document.getElementById('rpot-slider').value);
+  const vcc = parseFloat(document.getElementById('vcc-slider').value);
+  const C = state.capNf * 1e-9;
+
+  document.getElementById('alpha-val').textContent = `%${alphaPct}`;
+  document.getElementById('rpot-val').textContent = `${rpotK} kΩ`;
+  document.getElementById('vcc-val').textContent = `${vcc.toFixed(1)} V`;
+
+  const r1K = 1.0; // 1 kOhm series protection
+  const rChargeK = r1K + alpha * rpotK;
+  const rDischargeK = r1K + (1 - alpha) * rpotK;
+
+  const tOn = 0.693 * (rChargeK * 1000) * C;
+  const tOff = 0.693 * (rDischargeK * 1000) * C;
+  const T = tOn + tOff;
+  const freq = 1 / T;
+  const D = tOn / T;
+  const vAvg = D * vcc;
+  state.duty = D;
+
+  const dutyPct = (D * 100).toFixed(1);
+  document.getElementById('duty-bar').style.width = `${dutyPct}%`;
+
+  // Metrics
+  document.getElementById('m-ton').textContent = fmtTime(tOn);
+  document.getElementById('m-rc').textContent = `R_şarj = ${rChargeK.toFixed(1)} kΩ`;
+  document.getElementById('m-toff').textContent = fmtTime(tOff);
+  document.getElementById('m-rd').textContent = `R_deşarj = ${rDischargeK.toFixed(1)} kΩ`;
+  document.getElementById('m-freq').textContent = fmtFreq(freq);
+  document.getElementById('m-period').textContent = `T = ${fmtTime(T)}`;
+  document.getElementById('m-duty').textContent = `%${dutyPct}`;
+  document.getElementById('m-vavg').textContent = `${vAvg.toFixed(2)} V`;
+  document.getElementById('m-vcc-sub').textContent = `V_CC = ${vcc.toFixed(1)} V`;
+
+  const rpm = Math.round(D * (vcc / 12) * 3000);
+  document.getElementById('rpm-badge').textContent = `~${rpm} RPM`;
+
+  // Schematic SVG updates
+  document.getElementById('svg-vcc').textContent = `+${vcc.toFixed(1)} V (V_CC)`;
+  document.getElementById('svg-pot-txt').textContent = `α = ${alphaPct}% (${rpotK}kΩ)`;
+  document.getElementById('svg-cap-txt').textContent = state.capNf >= 1000 ? `C = ${state.capNf/1000} µF` : `C = ${state.capNf} nF`;
+  document.getElementById('svg-duty-ic').textContent = `D = %${dutyPct}`;
+  document.getElementById('svg-vavg').textContent = `V_ort = ${vAvg.toFixed(1)} V`;
+
+  const wFill = 106 * alpha;
+  document.getElementById('pot-fill').setAttribute('width', wFill.toFixed(1));
+  document.getElementById('pot-wiper').setAttribute('cx', (58 + wFill).toFixed(1));
+
+  // Oscilloscope SVG (3 periods across x: 62..725, width 663)
+  document.getElementById('sc-vcc').textContent = `${vcc.toFixed(0)}V`;
+  const yTop = 22;
+  const yBot = 180;
+  const y23 = 75;
+  const y13 = 128;
+
+  const yAvg = yBot - D * (yBot - yTop);
+  document.getElementById('vavg-line').setAttribute('y1', yAvg.toFixed(1));
+  document.getElementById('vavg-line').setAttribute('y2', yAvg.toFixed(1));
+  document.getElementById('vavg-scope-lbl').setAttribute('y', Math.max(16, yAvg - 5).toFixed(1));
+  document.getElementById('vavg-scope-lbl').textContent = `V_ort = ${vAvg.toFixed(2)} V`;
+
+  let pwmD = '';
+  let vcD = '';
+  const periodPx = 663 / 3;
+  for (let p = 0; p < 3; p++) {
+    const x0 = 62 + p * periodPx;
+    const xOn = x0 + D * periodPx;
+    const xEnd = x0 + periodPx;
+    if (p === 0) {
+      pwmD += `M ${x0.toFixed(1)} ${yBot} L ${x0.toFixed(1)} ${yTop} L ${xOn.toFixed(1)} ${yTop} L ${xOn.toFixed(1)} ${yBot} L ${xEnd.toFixed(1)} ${yBot}`;
+      vcD += `M ${x0.toFixed(1)} ${y13} Q ${(x0 + (xOn - x0) * 0.45).toFixed(1)} ${y23 + 12} ${xOn.toFixed(1)} ${y23} Q ${(xOn + (xEnd - xOn) * 0.45).toFixed(1)} ${y13 - 12} ${xEnd.toFixed(1)} ${y13}`;
+    } else {
+      pwmD += ` L ${x0.toFixed(1)} ${yTop} L ${xOn.toFixed(1)} ${yTop} L ${xOn.toFixed(1)} ${yBot} L ${xEnd.toFixed(1)} ${yBot}`;
+      vcD += ` Q ${(x0 + (xOn - x0) * 0.45).toFixed(1)} ${y23 + 12} ${xOn.toFixed(1)} ${y23} Q ${(xOn + (xEnd - xOn) * 0.45).toFixed(1)} ${y13 - 12} ${xEnd.toFixed(1)} ${y13}`;
+    }
+  }
+  document.getElementById('pwm-wave').setAttribute('d', pwmD);
+  document.getElementById('vc-wave').setAttribute('d', vcD);
+  document.getElementById('sc-period-lbl').textContent = `3 Periyot Görünümü (T = ${fmtTime(T)}, f = ${fmtFreq(freq)})`;
+
+  const banner = document.getElementById('pwm-banner');
+  if (freq < 40) {
+    banner.textContent = `Uyarı: Frekans (${fmtFreq(freq)}) düşük! Bu değerde DC motorda mekanik titreşim ve kesikli dönüş görülebilir; C kondansatörünü küçültün.`;
+  } else {
+    banner.textContent = `DC motor %${dutyPct} görev döngüsüyle ortalama ${vAvg.toFixed(2)} V gerilim alıyor. Frekans (${fmtFreq(freq)}) akıcı hız kontrolü için uygundur.`;
+  }
+}
+
+function animateRotor() {
+  const vcc = parseFloat(document.getElementById('vcc-slider').value);
+  const speed = state.duty * (vcc / 12) * 14;
+  state.rotorAngle = (state.rotorAngle + speed) % 360;
+  document.getElementById('motor-rotor').setAttribute('transform', `rotate(${state.rotorAngle.toFixed(1)} 625 74)`);
+  requestAnimationFrame(animateRotor);
+}
+
+update();
+animateRotor();
+</script>
+</body>
+</html>
