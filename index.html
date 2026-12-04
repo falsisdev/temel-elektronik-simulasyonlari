@@ -30,7 +30,7 @@
       padding: 2.2rem 1.25rem 2rem;
       animation: fadeDown 0.5s ease-out both;
     }
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
     .pill {
       display: inline-block;
       background: rgba(217, 119, 6, 0.18);
@@ -45,7 +45,7 @@
       margin-bottom: 0.85rem;
     }
     header h1 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); font-weight: 800; margin-bottom: 0.45rem; }
-    header p { color: #CBD5E1; max-width: 680px; font-size: 0.98rem; }
+    header p { color: #CBD5E1; max-width: 720px; font-size: 0.98rem; }
     main { padding: 2rem 1.25rem 3rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
     .card {
@@ -60,11 +60,18 @@
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
       animation: cardUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .card:nth-child(1) { animation-delay: 0.05s; }
-    .card:nth-child(2) { animation-delay: 0.12s; }
-    .card:nth-child(3) { animation-delay: 0.19s; }
-    .card:nth-child(4) { animation-delay: 0.26s; }
-    .card:nth-child(5) { animation-delay: 0.33s; }
+    .card:nth-child(1) { animation-delay: 0.03s; }
+    .card:nth-child(2) { animation-delay: 0.07s; }
+    .card:nth-child(3) { animation-delay: 0.11s; }
+    .card:nth-child(4) { animation-delay: 0.15s; }
+    .card:nth-child(5) { animation-delay: 0.19s; }
+    .card:nth-child(6) { animation-delay: 0.23s; }
+    .card:nth-child(7) { animation-delay: 0.27s; }
+    .card:nth-child(8) { animation-delay: 0.31s; }
+    .card:nth-child(9) { animation-delay: 0.35s; }
+    .card:nth-child(10) { animation-delay: 0.39s; }
+    .card:nth-child(11) { animation-delay: 0.43s; }
+    .card:nth-child(12) { animation-delay: 0.47s; }
     .card:hover {
       transform: translateY(-4px);
       box-shadow: 0 14px 28px rgba(15, 23, 42, 0.10);
@@ -112,7 +119,7 @@
     <div class="container">
       <div class="pill">HTML5 / SVG Laboratuvar Araçları</div>
       <h1>Elektronik Devre Simülasyonları</h1>
-      <p>Temel analog devreleri ve laboratuvar ölçüm cihazlarını doğrudan tarayıcıda, kurulum gerektirmeden etkileşimli olarak test etmek için hazırlanmış simülasyon koleksiyonu.</p>
+      <p>Analog devreler, ölçüm cihazları, sensörler, transistör sürücüler, NE555 PWM ve op-amp sistemlerini kurulum gerektirmeden tarayıcıda test etmek için hazırlanmış 12 etkileşimli simülasyon.</p>
     </div>
   </header>
   <main class="container">
@@ -161,6 +168,69 @@
           <div class="tags"><span class="tag">1N4007 Köprü</span><span class="tag">&Delta;V<sub>pp</sub></span><span class="tag">L7805CV</span></div>
         </div>
         <a class="btn" href="05_dogrultucu_guc_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 6</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>Dijital Multimetre (DMM) Ölçüm Modları &amp; Direnç Kod Çözücü</h2>
+          <p>Döner kademe ve prob soketlerini doğru seçin, yanlış mA soketiyle sigorta atma senaryosunu test edin ve 4/5-bant direnç kodlarını E12 serisiyle çözün.</p>
+          <div class="tags"><span class="tag">DMM Probları</span><span class="tag">Sigorta Koruması</span><span class="tag">E12 Renk Kodu</span></div>
+        </div>
+        <a class="btn" href="06_dmm_direnc_kodu_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 7</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>Kondansatör Bankası, Enerji &amp; Elektrolitik Ripple Analizi</h2>
+          <p>Seri/paralel kapasite eşdeğerini, depolanan enerjiyi (1/2 CV<sup>2</sup>), kaçak akım sınırını ve 120 Hz frekans çarpanıyla ripple akım dayanımını doğrulayın.</p>
+          <div class="tags"><span class="tag">Seri / Paralel C</span><span class="tag">Enerji Eğrisi</span><span class="tag">Ripple k<sub>f</sub></span></div>
+        </div>
+        <a class="btn" href="07_kondansator_enerji_datasheet_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 8</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>LDR, NTC Termistör &amp; Pull-Up / Pull-Down Sensörler</h2>
+          <p>Işık (Lux), sıcaklık (°C) veya buton durumunu seçip sensörü üst/alt kola alın; çıkış geriliminin referans direncine göre nasıl değiştiğini inceleyin.</p>
+          <div class="tags"><span class="tag">LDR</span><span class="tag">NTC</span><span class="tag">Pull-Up / Down</span></div>
+        </div>
+        <a class="btn" href="08_sensor_ldr_ntc_pullup_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 9</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>BJT Transistör Anahtarlama &amp; 1N4007 Flyback Koruması</h2>
+          <p>BC547, 2N2222 ve TIP122 ile LED, buzzer veya DC motor sürün; geri dönüş diyodunu söküp taktığınızda oluşan endüktif gerilim darbesini osiloskopta görün.</p>
+          <div class="tags"><span class="tag">Kesim / Doyum</span><span class="tag">TIP122</span><span class="tag">Flyback Diyot</span></div>
+        </div>
+        <a class="btn" href="09_bjt_transistor_flyback_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 10</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>NE555 PWM Üreteci &amp; DC Motor Hız Kontrolü</h2>
+          <p>Mikrodenetleyici olmadan 1N4148 yönlendirme diyotlarıyla görev döngüsünü (%5–%95) değiştirin; kondansatör testere dişini ve motor devrini senkronize izleyin.</p>
+          <div class="tags"><span class="tag">NE555 Astable</span><span class="tag">Duty Cycle D</span><span class="tag">PWM Motor</span></div>
+        </div>
+        <a class="btn" href="10_ne555_pwm_motor_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 11</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>LM741 Op-Amp Terslemeyen Yükselteç &amp; Karşılaştırıcı</h2>
+          <p>Kazancı (1 + R<sub>f</sub>/R<sub>in</sub>) veya sensör eşik gerilimini (V<sub>ref</sub>) ayarlayın; simetrik besleme raylarında oluşan doyma kırpılmasını transfer eğrisinde inceleyin.</p>
+          <div class="tags"><span class="tag">LM741</span><span class="tag">Kazanç A<sub>v</sub></span><span class="tag">Karşılaştırıcı</span></div>
+        </div>
+        <a class="btn" href="11_lm741_opamp_karsilastirici_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-head"><span class="sim-badge">Simülatör 12</span><span class="status-live"><span class="status-dot"></span>Aktif</span></div>
+          <h2>Sensör Kontrollü Analog Sistemler Stüdyosu</h2>
+          <p>Otomatik gece lambası, sıcaklık kontrollü mini fan ve ışık kontrollü motor sistemlerini sensör + karşılaştırıcı + güç sürücüsü zinciriyle uçtan uca test edin.</p>
+          <div class="tags"><span class="tag">Gece Lambası</span><span class="tag">NTC Fan</span><span class="tag">Analog Zincir</span></div>
+        </div>
+        <a class="btn" href="12_otomatik_sistem_projeleri_sim.html">Simülasyonu Başlat <span class="arrow">&rarr;</span></a>
       </article>
     </div>
   </main>
